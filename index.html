@@ -990,7 +990,7 @@ function withLdrawPackSlot(fn) {
         e => { ldrawPackActive--; const nx = ldrawPackQueue.shift(); if (nx) nx(); reject(e); }
       );
     };
-    if (ldrawPackActive < 3) run(); else ldrawPackQueue.push(run);
+    if (ldrawPackActive < 5) run(); else ldrawPackQueue.push(run);
   });
 }
 function loadLdrawPack(packIdx) {
@@ -1153,10 +1153,13 @@ async function ensureLdrawClosure(mainFiles) {
         const hit = findLdrawTextCanon(ref);
         if (hit) { enqueue(hit); continue; }
         const rb = ref.toLowerCase().split('/').pop();
-        const up = uploadedTextByBase.get(rb) || mainAliasText.get(rb);
-        if (up !== undefined) {
+        const refClean = ref.toLowerCase().replace(/\\/g, '/').trim().replace(/^\/+/, '');
+        // Check all in-memory local sources (MPD local blocks stored under bare key / base, uploaded parts)
+        const inMem = ldrawTextByPath.get(refClean) || ldrawTextByPath.get(rb)
+          || uploadedTextByBase.get(rb) || mainAliasText.get(rb) || ldrawTextByBase.get(rb);
+        if (inMem !== undefined) {
           const target = ldrawRefCandidates(ref)[0] || ('parts/' + rb);
-          storeLdrawText(target, up);
+          storeLdrawText(target, inMem);
           enqueue(target);
           continue;
         }
