@@ -2266,6 +2266,18 @@ function computeTypedTechFeatures(p) {
   return { holes: cleanHoles, shafts };
 }
 
+const _boreRayMat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
+function verifyBoreCenter(p, c, d) {
+  try {
+    if (!p._boreRayMesh) { p._boreRayMesh = new THREE.Mesh(p.geometry, _boreRayMat); p._boreRayMesh.updateMatrixWorld(); }
+    const geo = p.geometry; geo.computeBoundingBox();
+    const span = geo.boundingBox.getSize(new THREE.Vector3()).length() * 1.5;
+    const rc = new THREE.Raycaster(c.clone().addScaledVector(d, -span), d.clone().normalize());
+    const hits = rc.intersectObject(p._boreRayMesh, false);
+    return hits.length === 0;
+  } catch (e) { return true; }
+}
+
 function ensureTechMeta(p) {
   if (p._techReady) return p;
   p._techReady = true;
@@ -2316,7 +2328,79 @@ function ensureTechMeta(p) {
     if (!dup) keepHoles.push(h);
   }
   feats = keepHoles.concat(feats.filter(f => f.kind !== 'hole'));
-  p.techFeatures = feats;
+  // --- v15 tech feature cleanup ---
+  // Remove bogus "shaft" detections that sit inside/around this part's own holes, or on hole-block connectors
+  const isCrossBlock = /cross block/i.test(en) && !/with.*axle/i.test(en);
+  let cleanShafts = feats.filter(f => {
+    if (f.kind !== 'shaft') return false;
+    if (isCrossBlock) return false;
+    for (const h of keepHoles) {
+      const rel = f.c.clone().sub(h.c), ax = rel.dot(h.d), perp = rel.clone().addScaledVector(h.d, -ax).length();
+      if (perp < 0.28 && Math.abs(ax) < (h.half || 0.3) + 0.3) return false;
+    }
+    return true;
+  });
+  let cleanHoleList = feats.filter(f => f.kind === 'hole');
+  // Complete uniformly spaced holes on straight 1-stud-wide bars/liftarms/cross-strips
+  if (cleanHoleList.length >= 1) {
+    const axes = [0, 1, 2];
+    for (const axIdx of axes) {
+      const along = cleanHoleList.filter(h => Math.abs(h.d.getComponent(axIdx)) > 0.92);
+      if (along.length < Math.max(1, Math.ceil(cleanHoleList.length * 0.65))) continue;
+      const others = axes.filter(a => a !== axIdx);
+      const L = (others[0] === 0 ? sizeX : others[0] === 1 ? sizeY : sizeZ) >= (others[1] === 0 ? sizeX : others[1] === 1 ? sizeY : sizeZ) ? others[0] : others[1];
+      const W = others[0] === L ? others[1] : others[0];
+      const sizeL = L === 0 ? sizeX : L === 1 ? sizeY : sizeZ, sizeW = W === 0 ? sizeX : W === 1 ? sizeY : sizeZ;
+      if (sizeL < 1.65 || sizeW > 1.06) continue;
+      const minL = L === 0 ? bb.min.x : L === 1 ? bb.min.y : bb.min.z;
+      const maxL = L === 0 ? bb.max.x : L === 1 ? bb.max.y : bb.max.z;
+      const coordsL = along.map(h => h.c.getComponent(L)).sort((x, y) => x - y);
+      // Check integer-pitch spacing (1.0)
+      let okPitch = true;
+      for (let i = 1; i < coordsL.length; i++) {
+        const d = coordsL[i] - coordsL[i - 1];
+        if (Math.abs(d - Math.round(d)) > 0.06) { okPitch = false; break; }
+      }
+      if (!okPitch) continue;
+      const phiRaw = coordsL[Math.floor(coordsL.length / 2)] - Math.round(coordsL[Math.floor(coordsL.length / 2)]);
+      const phi = Math.abs(phiRaw) < 0.03 ? 0 : phiRaw;
+      const wVals = along.map(h => h.c.getComponent(W)).sort((x, y) => x - y);
+      const wc = wVals[Math.floor(wVals.length / 2)];
+      const medHalf = along.map(h => h.half || 0.3).sort((x, y) => x - y)[Math.floor(along.length / 2)];
+      const refD = along[0].d.clone().setComponent(axIdx, Math.sign(along[0].d.getComponent(axIdx)) || 1).normalize();
+      const hType = along[0].holeType || 'round';
+      const lo = minL + 0.3, hi = maxL - 0.3;
+      for (let k = Math.ceil(lo - phi); k <= Math.floor(hi - phi); k++) {
+        const posL = phi + k;
+        const c = new THREE.Vector3();
+        c.setComponent(axIdx, along[0].c.getComponent(axIdx));
+        c.setComponent(L, posL); c.setComponent(W, wc);
+        const exists = cleanHoleList.some(h => Math.abs(h.c.getComponent(L) - posL) < 0.22 && Math.abs(h.c.getComponent(W) - wc) < 0.25 && Math.abs(h.d.dot(refD)) > 0.8);
+        if (exists) continue;
+        if (!verifyBoreCenter(p, c, refD)) continue;
+        cleanHoleList.push({ kind: 'hole', c, d: refD.clone(), holeType: hType, half: medHalf, runLen: medHalf * 2 });
+      }
+      break;
+    }
+  }
+  // Specific known cross-block 1x2 (6536): two parallel through-holes along local Y (0.45 and 1.45), axis along local Z
+  if (!cleanHoleList.length && String(p.id || '').replace(/^[a-z]:/, '') === '6536') {
+    const zc = (bb.min.z + bb.max.z) / 2, xc = (bb.min.x + bb.max.x) / 2;
+    for (const [yy, ht] of [[0.45, 'cross'], [1.45, 'round']]) {
+      for (const dz of [0, -0.02, 0.02]) {
+        const c = new THREE.Vector3(xc, yy, zc + dz);
+        if (verifyBoreCenter(p, c, new THREE.Vector3(0, 0, 1))) { cleanHoleList.push({ kind: 'hole', c, d: new THREE.Vector3(0, 0, 1), holeType: ht, half: 0.46 }); break; }
+      }
+    }
+  }
+  // v15cTechSnapApplied
+  feats = cleanHoleList.concat(cleanShafts);
+  const dedupHoles = [];
+  for (const h of cleanHoleList) {
+    if (!dedupHoles.some(e => Math.abs(e.d.dot(h.d)) > 0.8 && e.c.distanceTo(h.c) < 0.22)) dedupHoles.push(h);
+  }
+  feats = dedupHoles.concat(cleanShafts);
+  p.techFeatures = feats; // v15TechSnapApplied
   return p;
 }
 
@@ -2420,8 +2504,13 @@ function pointToRayDist(pt, ray) {
 let techSnapStickyPos = null, techSnapStickyTime = 0;
 function typeMatchShaftHole(st, holeType) {
   if (!st || !holeType) return false;
-  if (holeType === 'cross') return st === 'axle' || st === 'both';
-  return st === 'pin' || st === 'sleeve' || st === 'both';
+  if (st === 'sleeve') return holeType === 'round';
+  return true; // 4.8mm interface physically accepts both round pins and cross axles in round/cross bores
+}
+function typeMatchPenalty(st, holeType) {
+  if (st === 'sleeve') return holeType === 'round' ? 0 : 0.5;
+  const exact = (holeType === 'cross' && (st === 'axle' || st === 'both')) || (holeType !== 'cross' && (st === 'pin' || st === 'sleeve'));
+  return exact ? 0 : 0.32;
 }
 function alignCrossRoll(qCand, targetAxisDir, localAxisVec, refU, refV) {
   // Rotate qCand about targetAxisDir so cross arm direction lines up modulo 90 degrees with hole cross arms
@@ -2520,10 +2609,14 @@ function applyTechSnap(p, baseT, raycaster, hit, excludeUid = null, forceMode = 
   // --- Typed coaxial hole & shaft alignment ---
   if (p.techFeatures && p.techFeatures.length) {
     const wfs = [];
+    let nearbyEnsured = 0;
     for (const b of nearby) {
       const pb = PARTS.get(b.partKey);
       if (!pb) continue;
-      if (!pb._techReady && b.uid !== hitUid) continue; // avoid main-thread burst; background prewarm fills rest
+      if (!pb._techReady) {
+        if (nearbyEnsured < 8) { nearbyEnsured++; ensureTechMeta(pb); }
+        else if (b.uid !== hitUid) continue;
+      }
       ensureTechMeta(pb);
       if (!pb.techFeatures || !pb.techFeatures.length) continue;
       const mB = getBrickMatrixWorld(b, new THREE.Matrix4());
@@ -2546,48 +2639,85 @@ function applyTechSnap(p, baseT, raycaster, hit, excludeUid = null, forceMode = 
         });
       }
     }
-    // Build candidate list; if hovered brick has good matches, prioritize only those
+    // Build candidate list (v15): coaxial, leg-direction-preserving, occupancy-aware, cursor-local
+    // Precompute world segments of shafts on OTHER bricks near the action point for hole-occupancy checks
+    const mBasePos = new THREE.Vector3(M_base.elements[12], M_base.elements[13], M_base.elements[14]);
+    const otherShaftsW = [];
+    const hasOwnShaft = p.techFeatures.some(f => f.kind === 'shaft');
+    if (hasOwnShaft) {
+      for (const b of nearby) {
+        if (b.uid === excludeUid || !_visUidsOnce.has(b.uid)) continue;
+        const pb = PARTS.get(b.partKey); if (!pb || !pb._techReady || !pb.techFeatures) continue;
+        const mB = getBrickMatrixWorld(b, new THREE.Matrix4());
+        for (const f of pb.techFeatures) {
+          if (f.kind !== 'shaft') continue;
+          const cW = f.c.clone().applyMatrix4(mB);
+          if (cW.distanceTo(mBasePos) > 9) continue;
+          const dW = f.d.clone().transformDirection(mB).normalize();
+          const s0 = (f.colHalf > 0.04) ? -0.1 : -Math.max(0.3, f.shaftHalfLen || 0.8);
+          const s1 = (f.colHalf > 0.04) ? Math.max(1.05, (f.shaftHalfLen || 0) + 0.3) : Math.max(0.3, f.shaftHalfLen || 0.8);
+          otherShaftsW.push({ cW, dW, s0, s1 });
+        }
+      }
+    }
+    function holeOccupied(cW, axisDir, half) {
+      for (const os of otherShaftsW) {
+        if (Math.abs(os.dW.dot(axisDir)) < 0.92) continue;
+        const rel = os.cW.clone().sub(cW);
+        const ax = rel.dot(axisDir);
+        const perp = rel.addScaledVector(axisDir, -ax).length();
+        if (perp > 0.24) continue;
+        const loA = ax + os.s0, hiA = ax + os.s1, loH = -half * 0.85, hiH = half * 0.85;
+        if (Math.min(hiA, hiH) - Math.max(loA, loH) > 0.18) return true;
+      }
+      return false;
+    }
+    const localBbCenter = p.geometry.boundingBox ? p.geometry.boundingBox.getCenter(new THREE.Vector3()) : new THREE.Vector3();
+
     const cands = [];
     for (const pf of p.techFeatures) {
       if (pf.kind !== 'hole' && pf.kind !== 'shaft') continue;
       const localAfterBase = pf.d.clone().applyQuaternion(baseQuatReal).normalize();
       const featCurWorld = pf.c.clone().applyMatrix4(M_base);
+      const centerOffAlongAxis = Math.abs(pf.c.dot(pf.d) - localBbCenter.dot(pf.d));
       for (const wf of wfs) {
+        if (wf.kind === 'hole' && wf.half < 0.13) continue;
         if (!forceMode && wf.dRay > 5.5) continue;
         const isShaftInHole = pf.kind === 'shaft' && wf.kind === 'hole' && typeMatchShaftHole(pf.shaftType, wf.holeType);
         const isHoleOnShaft = pf.kind === 'hole' && wf.kind === 'shaft' && typeMatchShaftHole(wf.shaftType, pf.holeType);
         const isHoleStack = pf.kind === 'hole' && wf.kind === 'hole' && (pf.holeType || 'round') === (wf.holeType || 'round');
         if (!isShaftInHole && !isHoleOnShaft && !isHoleStack) continue;
-        for (const sgn of [1, -1]) {
+
+        // For pin-in-hole use single orientation locked to current leg direction (never flip pin 180 deg out of hole)
+        const sgnList = isShaftInHole ? [localAfterBase.dot(wf.dW) >= 0 ? 1 : -1] : [1, -1];
+        for (const sgn of sgnList) {
           const targetAxisDir = wf.dW.clone().multiplyScalar(sgn);
           const qCand = new THREE.Quaternion().setFromUnitVectors(localAfterBase, targetAxisDir).multiply(baseQuatReal);
-          // Cross-to-cross phase alignment modulo 90 deg so cross arms interlock cleanly
-          if ((isShaftInHole && pf.shaftType === 'axle' && wf.holeType === 'cross') || (isHoleOnShaft && pf.holeType === 'cross' && wf.shaftType === 'axle')) {
+          const exactAxleCross = (isShaftInHole && pf.shaftType === 'axle' && wf.holeType === 'cross') || (isHoleOnShaft && pf.holeType === 'cross' && wf.shaftType === 'axle');
+          if (exactAxleCross) {
             const localPerp = Math.abs(pf.d.x) < 0.5 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
             if (Math.abs(localPerp.dot(pf.d)) > 0.4) localPerp.set(0, 0, 1);
             alignCrossRoll(qCand, targetAxisDir, localPerp, wf.refU, wf.refV);
           }
           let targetPos, techHint, techType;
+          const typePen = isShaftInHole ? typeMatchPenalty(pf.shaftType, wf.holeType) : (isHoleOnShaft ? typeMatchPenalty(wf.shaftType, pf.holeType) : 0);
           if (isShaftInHole) {
+            if (holeOccupied(wf.cW, targetAxisDir, wf.half)) continue;
             if (pf.shaftType === 'sleeve' || !(pf.colHalf > 0.04)) {
-              // Bare shaft or sleeve: place collar/feature point on shaft center; for bare axle holes match cursor along hole center
               targetPos = wf.cW.clone();
-              techHint = pf.shaftType === 'sleeve' ? '轴套已同轴对准圆销孔' : '十字轴/销杆已同轴对准孔位';
+              techHint = pf.shaftType === 'sleeve' ? '轴套已同轴套入圆孔' : '十字轴/销杆已同轴插入孔位';
             } else {
-              // pf.c is collar center, pf.d points from collar to leg tip (into hole). Shoulder rests flush on hole outer face.
-              targetPos = wf.cW.clone().addScaledVector(targetAxisDir, -(wf.half + pf.colHalf));
-              techHint = pf.shaftType === 'axle' ? '十字轴已对准十字孔 · 轴肩贴合孔口' : '圆销已同轴对准圆孔 · 销肩贴合孔口';
+              const colHalfEff = Math.min(0.3, Math.max(0.14, pf.colHalf));
+              targetPos = wf.cW.clone().addScaledVector(targetAxisDir, -(wf.half + colHalfEff));
+              techHint = pf.shaftType === 'axle' ? '十字轴已卡入十字孔 · 轴肩贴合' : '圆销已插入销孔 · 销肩贴合孔口';
             }
             techType = 'pin-hole';
           } else if (isHoleOnShaft) {
             const halfNew = Math.min((pf.half || 0.3) + 0.05, halfExtentAlongRot(p, qCand, wf.dW));
             if (wf.colHalf > 0.04) {
-              // Place hole on the shaft leg side of pin collar so hole inner face butts against collar face
-              const legDir = wf.dW.clone(); // wf.dW points from collar toward leg tip
-              // Ensure hole local pf.d maps to same sense as legDir for side consistency
+              const legDir = targetAxisDir; // targetAxisDir = hole axis mapped to +-wf.dW (shaft direction)
               targetPos = wf.cW.clone().addScaledVector(legDir, wf.colHalf + halfNew);
             } else {
-              // Bare axle / sleeve: slide hole along shaft axis to the point closest to cursor
               const t = cursorPt.clone().sub(wf.cW).dot(wf.dW);
               const lim = Math.max(0.2, (wf.shaftHalfLen || 0.6) - halfNew * 0.6);
               targetPos = wf.cW.clone().addScaledVector(wf.dW, Math.max(-lim, Math.min(lim, t)));
@@ -2603,34 +2733,39 @@ function applyTechSnap(p, baseT, raycaster, hit, excludeUid = null, forceMode = 
           const partOrigin = targetPos.clone().sub(pf.c.clone().applyQuaternion(qCand));
           const m4 = new THREE.Matrix4().compose(partOrigin, qCand, new THREE.Vector3(1, 1, 1));
           if (!isMatrixPlacementValid(m4, p, excludeUid, null)) continue;
+          const dMove = partOrigin.distanceTo(mBasePos);
+          if (forceMode && isShaftInHole && (dMove > 5.0 || wf.cW.distanceTo(featCurWorld) > 6.0)) continue;
           const dRayFeat = pointToRayDist(targetPos, ray.ray);
-          const dCursor = targetPos.distanceTo(cursorPt);
+          const dCursor = wf.cW.distanceTo(cursorPt);
           const flipAngle = qCand.angleTo(baseQuatReal);
-          let score = dRayFeat * 0.85 + dCursor * 0.45 + featCurWorld.distanceTo(targetPos) * 0.25 + flipAngle * 0.9 + (isHoleStack ? 0.5 : -0.15);
-          const mBasePos = new THREE.Vector3(M_base.elements[12], M_base.elements[13], M_base.elements[14]);
-          score += partOrigin.distanceTo(mBasePos) * 0.3;
-          if (wf.ownerUid === hitUid) score -= 3.0;
-          if (techSnapStickyPos && (performance.now() - techSnapStickyTime) < 900 && targetPos.distanceTo(techSnapStickyPos) < 0.12) score -= 1.6;
-          cands.push({ m4, techHint, techType, targetPos, score, onHit: wf.ownerUid === hitUid, dRayFeat });
+          let score;
+          if (forceMode) {
+            score = dMove * 1.2 + dRayFeat * (hitUid !== null ? 0.85 : 0.45) + dCursor * 0.2 + flipAngle * 0.12 + typePen + (isShaftInHole ? centerOffAlongAxis * 0.6 : 0) + (isHoleStack ? 0.45 : -0.2);
+          } else {
+            score = dRayFeat * 1.25 + dMove * 0.65 + flipAngle * 0.25 + typePen + (isShaftInHole ? centerOffAlongAxis * 0.6 : 0) + (isHoleStack ? 0.45 : -0.15);
+          }
+          if (wf.ownerUid === hitUid) score -= (forceMode ? 0.9 : 1.2);
+          if (techSnapStickyPos && (performance.now() - techSnapStickyTime) < 900 && wf.cW.distanceTo(techSnapStickyPos) < 0.15) score -= 0.8;
+          cands.push({ m4, techHint, techType, targetPos, wfCenter: wf.cW.clone(), score, onHit: wf.ownerUid === hitUid, dRayFeat });
         }
       }
     }
     let pool = cands;
     if (!forceMode && hitUid !== null) {
-      const onHit = cands.filter(c => c.onHit && c.dRayFeat < 3.2);
+      const onHit = cands.filter(c => c.onHit && c.dRayFeat < 3.6);
       if (onHit.length) pool = onHit;
     }
     pool.sort((a, b) => a.score - b.score);
     const best = pool[0];
     if (best) {
-      techSnapStickyPos = best.targetPos.clone(); techSnapStickyTime = performance.now();
+      techSnapStickyPos = (best.wfCenter || best.targetPos).clone(); techSnapStickyTime = performance.now();
       const m = best.m4;
       const ew = baseT.ew || 1, ed = baseT.ed || 1;
       const cx = m.elements[12], cy = m.elements[13], cz = m.elements[14];
       return Object.assign({}, baseT, {
         m4: m.elements.slice(), centerX: cx, centerZ: cz,
         x: Math.round(cx + state.baseSize / 2 - ew / 2), y: cy / PLATE_H, z: Math.round(cz + state.baseSize / 2 - ed / 2),
-        valid: true, techHint: best.techHint, techType: best.techType, techSnapCenter: best.targetPos
+        valid: true, techHint: best.techHint, techType: best.techType, techSnapCenter: best.wfCenter || best.targetPos
       });
     }
   }
@@ -3751,7 +3886,9 @@ function updateDragPreview(e) {
   if (hintEl) { hintEl.textContent = snapped && snapped.techHint ? snapped.techHint : ''; }
 }
 
+let lastCanvasPointer = null;
 glCanvas.addEventListener('pointermove', (e) => {
+  lastCanvasPointer = { x: e.clientX, y: e.clientY };
   if (state.view !== 'studio') return;
   if (isEraseStroke && (e.buttons & 1)) {
     const hit = raycastBricks(e);
@@ -3993,10 +4130,23 @@ function quickSnapActiveTarget() {
     ensureTechMeta(p);
     const baseT = makeBaseTForBrick(b, p);
     const focus = new THREE.Vector3(b.m4 ? b.m4[12] : (b.x - state.baseSize / 2 + (p.w || 1) / 2), (b.m4 ? b.m4[13] : b.y * PLATE_H) + 0.5, b.m4 ? b.m4[14] : (b.z - state.baseSize / 2 + (p.d || 1) / 2));
-    const proj = focus.clone().project(camera);
-    const rc = new THREE.Raycaster();
-    rc.setFromCamera(new THREE.Vector2(proj.x, proj.y), camera);
-    const fakeHit = { point: focus, object: baseplate.box, face: { normal: new THREE.Vector3(0, 1, 0) } };
+    let proj = focus.clone().project(camera);
+    let rc = new THREE.Raycaster();
+    let realHit = null;
+    if (lastCanvasPointer) {
+      const rect = glCanvas.getBoundingClientRect();
+      if (lastCanvasPointer.x >= rect.left && lastCanvasPointer.x <= rect.right && lastCanvasPointer.y >= rect.top && lastCanvasPointer.y <= rect.bottom) {
+        rc = getRayFromEvent({ clientX: lastCanvasPointer.x, clientY: lastCanvasPointer.y });
+        const meshes = brickGroup.children.filter(m => m.userData && m.userData.uid !== b.uid);
+        const hits = rc.intersectObjects(meshes, false);
+        if (hits.length) realHit = hits[0];
+      }
+    }
+    if (!realHit) {
+      rc = new THREE.Raycaster();
+      rc.setFromCamera(new THREE.Vector2(proj.x, proj.y), camera);
+    }
+    const fakeHit = realHit ? { point: realHit.point, object: realHit.object, face: realHit.face } : { point: focus, object: baseplate.box, face: { normal: new THREE.Vector3(0, 1, 0) } };
     if (state.techSnap && (p.isGear || p.techFeatures.length)) {
       const snapped = applyTechSnap(p, baseT, rc, fakeHit, b.uid, true);
       if (snapped && snapped.m4) {
@@ -6699,7 +6849,8 @@ Object.assign(window.BRICKLAB_API, {
 });
 window.BRICKLAB_API._debugDrag = () => ({ isDraggingBrick, hasCandidate: !!dragCandidate, candUid: dragCandidate ? dragCandidate.uid : null, pendingDrag: pendingDrag ? { valid: pendingDrag.valid, techType: pendingDrag.techType, pos: [pendingDrag.m4[12], pendingDrag.m4[13], pendingDrag.m4[14]] } : null, ev: dragEventsDebug.slice(-12) });
 window.BRICKLAB_API._resetSnapSticky = () => { techSnapStickyPos = null; };
-window.BRICKLAB_VERSION = 'v14';
+Object.assign(window.BRICKLAB_API, { ensureTechMeta, applyTechSnap });
+window.BRICKLAB_VERSION = 'v15';
 Object.defineProperty(window.BRICKLAB_API, 'lastPagesHtml', { get: () => lastInstructionPagesHtml });
 
 Object.assign(window.BRICKLAB_API, {
