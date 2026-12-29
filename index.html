@@ -978,21 +978,46 @@ const LDRAW_LIB = (typeof window !== 'undefined' && window.BRICKLAB_LDRAW_LIB &&
 const ldrawPackCache = new Map(); // packIdx -> Promise<obj>
 const LDRAW_PACK_CACHE_MAX = 48;
 
+// Limit simultaneous pack downloads so slow links don't slice bandwidth across 16 streams and time out
+let ldrawPackActive = 0;
+const ldrawPackQueue = [];
+function withLdrawPackSlot(fn) {
+  return new Promise((resolve, reject) => {
+    const run = () => {
+      ldrawPackActive++;
+      Promise.resolve().then(fn).then(
+        v => { ldrawPackActive--; const nx = ldrawPackQueue.shift(); if (nx) nx(); resolve(v); },
+        e => { ldrawPackActive--; const nx = ldrawPackQueue.shift(); if (nx) nx(); reject(e); }
+      );
+    };
+    if (ldrawPackActive < 3) run(); else ldrawPackQueue.push(run);
+  });
+}
 function loadLdrawPack(packIdx) {
   if (ldrawPackCache.has(packIdx)) {
     const p = ldrawPackCache.get(packIdx);
     ldrawPackCache.delete(packIdx); ldrawPackCache.set(packIdx, p);
     return p;
   }
-  const p = (async () => {
-    const res = await fetch('ldraw-lib/pack-' + packIdx + '.gz', { signal: AbortSignal.timeout(25000) });
-    if (!res.ok) throw new Error('LDraw pack HTTP ' + res.status);
-    const ds = new DecompressionStream('gzip');
-    const text = await new Response(res.body.pipeThrough(ds)).text();
-    return JSON.parse(text);
-  })().catch(err => { ldrawPackCache.delete(packIdx); throw err; });
+  const p = withLdrawPackSlot(async () => {
+    let lastErr = null;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        const url = 'ldraw-lib/pack-' + packIdx + '.gz' + (attempt > 0 ? ('?r=' + attempt) : '');
+        const res = await fetch(url, { cache: attempt === 0 ? 'force-cache' : 'no-store', signal: AbortSignal.timeout(90000) });
+        if (!res.ok) throw new Error('LDraw pack HTTP ' + res.status);
+        const ds = new DecompressionStream('gzip');
+        const text = await new Response(res.body.pipeThrough(ds)).text();
+        return JSON.parse(text);
+      } catch (e) {
+        lastErr = e;
+        await new Promise(r => setTimeout(r, 800 * Math.pow(2, attempt)));
+      }
+    }
+    throw lastErr || new Error('LDraw pack load failed');
+  }).catch(err => { ldrawPackCache.delete(packIdx); throw err; });
   ldrawPackCache.set(packIdx, p);
-  while (ldrawPackCache.size > LDRAW_PACK_CACHE_MAX) {
+  while (ldrawPackCache.size > 72) {
     const firstKey = ldrawPackCache.keys().next().value;
     ldrawPackCache.delete(firstKey);
   }
