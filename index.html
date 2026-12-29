@@ -159,6 +159,13 @@
 
   .step-panel { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); width: min(620px, calc(100% - 32px)); padding: 10px 14px; z-index: 6; display: none; }
   .step-panel.open { display: block; }
+  .step-top-btns { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .step-mini-nav { display: none; align-items: center; gap: 2px; }
+  .step-mini-nav .mini-btn { padding: 2px 8px; font-size: 14px; line-height: 1.1; }
+  .step-panel.collapsed { width: auto; min-width: 330px; }
+  .step-panel.collapsed .step-body { display: none; }
+  .step-panel.collapsed .step-mini-nav { display: inline-flex; }
+  .step-panel.collapsed .step-top { margin-bottom: 0; }
   .step-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
   .step-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; }
   .step-badge { background: #fff6d6; color: #8a6400; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; }
@@ -540,7 +547,7 @@
               <span class="hub-lbl">底板</span>
               <select id="baseSizeSelect" class="mini-btn" style="padding:4px 5px;outline:none" title="选择无限底板、限定尺寸或无底板模式">
                 <option value="infinite">底板：无限大</option>
-                <option value="none">底板：无（齿轮/机械）</option>
+                <option value="none">底板：无（纯 3D 模型）</option>
                 <option value="16">底板：16×16</option>
                 <option value="24">底板：24×24</option>
                 <option value="32">底板：32×32</option>
@@ -572,27 +579,36 @@
         <div class="float-card step-panel" id="stepPanel">
           <div class="step-top">
             <div class="step-title"><span class="step-badge" id="stepBadge">分步拼搭</span><span id="stepTitleText">第 1 / 18 步</span></div>
-            <button class="mini-btn" id="btnExitStep">退出分步</button>
+            <div class="step-top-btns">
+              <span class="step-mini-nav">
+                <button class="mini-btn" id="btnStepPrevMini" title="上一步">‹</button>
+                <button class="mini-btn" id="btnStepNextMini" title="下一步">›</button>
+              </span>
+              <button class="mini-btn" id="btnStepCollapse" title="收起/展开分步面板">收起 ▾</button>
+              <button class="mini-btn" id="btnExitStep">退出分步</button>
+            </div>
           </div>
-          <input type="range" class="step-slider" id="stepSlider" min="0" max="18" value="1" style="width:100%" />
-          <div class="step-detail" id="stepDetail">本步零件：…</div>
-          <div class="step-legend">
-            <span class="step-lg"><i style="background:#a8b2c0"></i>已完成（保留原色）</span>
-            <span class="step-lg"><i id="stepCurDot" style="background:#ff9f0a"></i>当前步高亮</span>
-            <span class="step-lg"><i style="background:#4fc3f7;opacity:.65"></i>下一步预览</span>
-            <span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px">当前步色：
-              <button class="step-hi-dot active" data-hi="#FF9F0A" style="background:#FF9F0A" title="亮橙高亮"></button>
-              <button class="step-hi-dot" data-hi="#2F9E44" style="background:#2F9E44" title="翠绿高亮"></button>
-              <button class="step-hi-dot" data-hi="#1C7ED6" style="background:#1C7ED6" title="蓝色高亮"></button>
-              <button class="step-hi-dot" data-hi="#D6336C" style="background:#D6336C" title="玫红高亮"></button>
-              <button class="step-hi-dot" data-hi="orig" style="background:linear-gradient(135deg,#ddd 50%,#888 50%);font-size:8px" title="当前步也保留原色"></button>
-            </span>
-          </div>
-          <div class="step-controls">
-            <button class="btn btn-sm" id="btnPrevStep">← 上一步</button>
-            <button class="btn btn-sm btn-primary" id="btnNextStep">下一步 →</button>
-            <button class="btn btn-sm btn-blue" id="btnPlaySteps">▶ 自动拼搭</button>
-            <label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);margin-left:auto;cursor:pointer"><input type="checkbox" id="chkNextPreview" checked /> 预览下一步</label>
+          <div class="step-body" id="stepBody">
+            <input type="range" class="step-slider" id="stepSlider" min="0" max="18" value="1" style="width:100%" />
+            <div class="step-detail" id="stepDetail">本步零件：…</div>
+            <div class="step-legend">
+              <span class="step-lg"><i style="background:#a8b2c0"></i>已完成（保留原色）</span>
+              <span class="step-lg"><i id="stepCurDot" style="background:#ff9f0a"></i>当前步高亮</span>
+              <span class="step-lg"><i style="background:#4fc3f7;opacity:.65"></i>下一步预览</span>
+              <span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px">当前步色：
+                <button class="step-hi-dot active" data-hi="#FF9F0A" style="background:#FF9F0A" title="亮橙高亮"></button>
+                <button class="step-hi-dot" data-hi="#2F9E44" style="background:#2F9E44" title="翠绿高亮"></button>
+                <button class="step-hi-dot" data-hi="#1C7ED6" style="background:#1C7ED6" title="蓝色高亮"></button>
+                <button class="step-hi-dot" data-hi="#D6336C" style="background:#D6336C" title="玫红高亮"></button>
+                <button class="step-hi-dot" data-hi="orig" style="background:linear-gradient(135deg,#ddd 50%,#888 50%);font-size:8px" title="当前步也保留原色"></button>
+              </span>
+            </div>
+            <div class="step-controls">
+              <button class="btn btn-sm" id="btnPrevStep">← 上一步</button>
+              <button class="btn btn-sm btn-primary" id="btnNextStep">下一步 →</button>
+              <button class="btn btn-sm btn-blue" id="btnPlaySteps">▶ 自动拼搭</button>
+              <label style="display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);margin-left:auto;cursor:pointer"><input type="checkbox" id="chkNextPreview" checked /> 预览下一步</label>
+            </div>
           </div>
         </div>
 
@@ -1444,7 +1460,7 @@ function rebuildBaseplate() {
     if (baseplate.ownTextures) baseplate.ownTextures.forEach(t => t.dispose());
   }
   baseplate = makeBaseplateParts(state.baseSizeMode === 'bounded' ? state.baseSize : 32, state.baseColor, state.baseSizeMode);
-  baseplate.lines.visible = state.showGrid || state.baseSizeMode === 'none';
+  baseplate.lines.visible = state.showGrid;
   if (state.baseSizeMode === 'none') baseplate.lines.material.opacity = 0.3;
   baseplate.anchorX = null; baseplate.anchorZ = null;
   updateInfiniteBaseplate();
@@ -1535,6 +1551,7 @@ const state = {
   color: '#0055BF',
   autoColor: localStorage.getItem('bricklab_autocolor') !== '0',
   stepHiColor: localStorage.getItem('bricklab_step_hi') || '#FF9F0A',
+  stepPanelCollapsed: localStorage.getItem('bricklab_step_collapsed') === '1',
   rot: 0,
   bricks: [],
   selectedUid: null,
@@ -4055,6 +4072,8 @@ function computeTotalSteps() {
 function updateStepUI() {
   const panel = $('stepPanel');
   panel.classList.toggle('open', state.stepMode);
+  panel.classList.toggle('collapsed', !!state.stepPanelCollapsed);
+  if ($('btnStepCollapse')) $('btnStepCollapse').textContent = state.stepPanelCollapsed ? '展开 ▸' : '收起 ▾';
   const hubBtn = $('hubStepModeBtn');
   if (hubBtn) { hubBtn.textContent = state.stepMode ? '退出分步模式' : '🪜 分步拼搭'; hubBtn.classList.toggle('active', !!state.stepMode); }
   const curDot = $('stepCurDot');
@@ -4084,6 +4103,13 @@ document.querySelectorAll('.step-hi-dot').forEach(btn => btn.addEventListener('c
   syncSceneMeshes();
 }));
 if ($('btnHubQuickSnap')) $('btnHubQuickSnap').addEventListener('click', () => { quickSnapActiveTarget(); });
+if ($('btnStepCollapse')) $('btnStepCollapse').addEventListener('click', () => {
+  state.stepPanelCollapsed = !state.stepPanelCollapsed;
+  try { localStorage.setItem('bricklab_step_collapsed', state.stepPanelCollapsed ? '1' : '0'); } catch (e) {}
+  updateStepUI();
+});
+if ($('btnStepPrevMini')) $('btnStepPrevMini').addEventListener('click', () => $('btnPrevStep').click());
+if ($('btnStepNextMini')) $('btnStepNextMini').addEventListener('click', () => $('btnNextStep').click());
 if ($('hubStepModeBtn')) $('hubStepModeBtn').addEventListener('click', () => {
   if (state.stepMode) exitStepMode();
   else enterStepMode(true);
@@ -5321,13 +5347,14 @@ async function loadOfficialSet(setCode, stepByStep = false, opts = {}) {
       b.y = Math.max(0, Math.round(b.m4[13] / PLATE_H));
     }
     const spanX = maxX - minX, spanZ = maxZ - minZ;
-    if (state.baseSizeMode === 'bounded' && state.baseSize < Math.max(spanX, spanZ) + 4) {
-      state.baseSizeMode = 'infinite';
-      rebuildBaseplate();
-    } else if (state.baseSizeMode === 'none') {
-      // Keep no-baseplate free space working too (some users build technic sets on it)
-      state.airLift = 0;
-    }
+    // Official / OMR models load as pure standalone 3D models without a floor or grid by default
+    state.baseSizeMode = 'none';
+    state.airLift = 0;
+    state.showGrid = false;
+    rebuildBaseplate();
+    updateBaseSizeSelectUI();
+    if ($('btnGridToggle')) $('btnGridToggle').classList.remove('active');
+    try { $('welcomeTip').classList.remove('show'); } catch (e) {}
     // Assign build steps by height courses for step-by-step build
     const sortedByY = newBricks.map((b, i) => ({ b, y: b.m4[13], i })).sort((a, b) => a.y - b.y || a.i - b.i);
     let curStep = 1, lastY = sortedByY.length ? sortedByY[0].y : 0;
@@ -6357,7 +6384,7 @@ Object.assign(window.BRICKLAB_API, {
 });
 window.BRICKLAB_API._debugDrag = () => ({ isDraggingBrick, hasCandidate: !!dragCandidate, candUid: dragCandidate ? dragCandidate.uid : null, pendingDrag: pendingDrag ? { valid: pendingDrag.valid, techType: pendingDrag.techType, pos: [pendingDrag.m4[12], pendingDrag.m4[13], pendingDrag.m4[14]] } : null, ev: dragEventsDebug.slice(-12) });
 window.BRICKLAB_API._resetSnapSticky = () => { techSnapStickyPos = null; };
-window.BRICKLAB_VERSION = 'v12';
+window.BRICKLAB_VERSION = 'v13';
 Object.defineProperty(window.BRICKLAB_API, 'lastPagesHtml', { get: () => lastInstructionPagesHtml });
 
 Object.assign(window.BRICKLAB_API, {
