@@ -53,6 +53,7 @@
   .dropdown-item { width: 100%; border: none; background: transparent; text-align: left; padding: 9px 11px; border-radius: 7px; display: flex; flex-direction: column; gap: 2px; color: var(--text); }
   .dropdown-item:hover { background: var(--soft); }
   .dropdown-item small { color: var(--muted); font-weight: normal; font-size: 11px; }
+  #saveMenu { max-height: 84vh; overflow-y: auto; }
   .dropdown-sep { height: 1px; background: var(--border); margin: 5px 4px; }
 
   /* Main views */
@@ -118,6 +119,7 @@
   .tool-btn { border: none; background: transparent; padding: 7px 11px; border-radius: 8px; font-weight: 600; color: #4b5565; display: flex; align-items: center; gap: 5px; }
   .tool-btn:hover { background: #f0f3f8; }
   .tool-btn.active { background: var(--red); color: #fff; }
+  #btnTechSnap.tech-on { background: #0b7285; color: #fff; }
   .tool-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
   .view-dock { position: absolute; top: 14px; right: 14px; padding: 6px; display: flex; flex-direction: column; gap: 5px; z-index: 5; align-items: flex-end; }
   .view-row { display: flex; gap: 4px; align-items: center; }
@@ -252,6 +254,48 @@
     .brand-sub { display: none; }
   }
 </style>
+<style>
+  #sharePreviewBanner { position: fixed; top: 62px; left: 50%; transform: translateX(-50%); z-index: 1300; display: none; align-items: center; gap: 10px; background: #0b7285; color: #fff; padding: 8px 14px; border-radius: 12px; box-shadow: 0 6px 24px rgba(11,114,133,0.28); font-size: 12.5px; flex-wrap: wrap; max-width: 94vw; }
+  #sharePreviewBanner.show { display: flex; }
+  #sharePreviewBanner .btn { border-color: rgba(255,255,255,0.5); }
+  #sharePreviewBanner .spb-text { font-weight: 600; }
+  .v9-modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.52); z-index: 1500; display: none; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+  .v9-modal-overlay.open { display: flex; }
+  .v9-modal-card { background: #fff; border-radius: 16px; width: min(640px, 94vw); max-height: 90vh; box-shadow: 0 20px 60px rgba(0,0,0,0.25); overflow: hidden; display: flex; flex-direction: column; }
+  .v9-modal-head { padding: 16px 22px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; background: #fff; }
+  .v9-modal-head h3 { margin: 0; font-size: 17px; }
+  .v9-modal-body { padding: 20px 22px; overflow-y: auto; }
+  .v9-close { border: none; background: transparent; font-size: 24px; color: #64748b; cursor: pointer; padding: 0 6px; line-height: 1; }
+  .inst-page { background: #fff; width: 960px; max-width: 100%; margin: 0 auto 22px; border-radius: 12px; box-shadow: 0 3px 16px rgba(0,0,0,0.08); padding: 24px 28px; box-sizing: border-box; page-break-after: always; break-after: page; }
+  .inst-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }
+  .inst-brand { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: #c91a09; }
+  .inst-title { font-size: 20px; font-weight: 700; color: #1e293b; margin-top: 2px; }
+  .inst-step-badge { background: #c91a09; color: #fff; font-size: 20px; font-weight: 800; padding: 8px 18px; border-radius: 10px; }
+  .inst-progress { height: 5px; background: #e2e8f0; border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .inst-progress > div { height: 100%; background: #c91a09; }
+  .inst-callouts { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 10px; }
+  .inst-chip { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 6px 10px 6px 6px; min-width: 150px; }
+  .inst-chip img { width: 48px; height: 48px; object-fit: contain; background: #fff; border-radius: 6px; border: 1px solid #eef2f7; }
+  .inst-chip .cname { font-size: 11px; color: #64748b; display: flex; align-items: center; gap: 4px; }
+  .inst-chip .pname { font-size: 12px; font-weight: 600; color: #1e293b; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inst-chip .pnum { font-size: 10.5px; color: #64748b; }
+  .inst-chip .qty { margin-left: auto; background: #1e293b; color: #fff; font-weight: 700; font-size: 13px; padding: 3px 8px; border-radius: 7px; }
+  .inst-img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid #eef2f7; }
+  .inst-footer { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12px; color: #64748b; }
+  #printRoot { display: none; }
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    html, body, body.printing { height: auto !important; min-height: 0 !important; overflow: visible !important; position: static !important; background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    body.printing > *:not(#printRoot) { display: none !important; }
+    body.printing #printRoot { display: block !important; position: static !important; width: 100% !important; height: auto !important; overflow: visible !important; }
+    body.printing .inst-page { width: 100% !important; margin: 0 !important; padding: 2mm 3mm !important; box-shadow: none !important; border: none !important; border-radius: 0 !important; break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; }
+    body.printing .inst-page:last-child { break-after: auto; page-break-after: auto; }
+    body.printing .inst-header { padding-bottom: 1.5mm !important; border-bottom-width: 1px !important; }
+    body.printing .inst-progress { margin: 2mm 0 !important; }
+    body.printing .inst-callouts { margin: 2mm 0 !important; max-height: 28mm !important; overflow: hidden !important; gap: 6px !important; }
+    body.printing .inst-img { max-height: 108mm !important; object-fit: contain !important; width: auto !important; max-width: 100% !important; margin: 0 auto; }
+    body.printing .inst-footer { margin-top: 2mm !important; }
+  }</style>
 </head>
 <body>
 <script>
@@ -319,9 +363,13 @@
     <button class="btn" id="btnImportTop" title="导入本地 LDraw .dat 零件文件">＋ 导入零件</button>
     <button class="btn btn-primary" id="btnSaveMenu">保存 / 导出 ▾</button>
     <div class="dropdown-menu" id="saveMenu">
+      <button class="dropdown-item" id="menuImportLdr"><span>📥 导入 LDraw 模型 (.ldr/.mpd)</span><small>直接打开 Studio / LeoCAD / Rebrickable 的模型图纸</small></button>
+      <button class="dropdown-item" id="menuShareLink"><span>🔗 生成作品分享链接</span><small>无需服务器，压缩进链接发给朋友即可打开同款作品</small></button>
+      <button class="dropdown-item" id="menuInstructionPdf"><span>📖 生成分步拼搭说明书</span><small>自动高亮新增零件，可打印/另存 PDF 或下载说明书网页</small></button>
       <button class="dropdown-item" id="menuExportJson"><span>💾 导出作品文件 (.json)</span><small>保存完整作品，随时重新导入编辑</small></button>
       <button class="dropdown-item" id="menuImportJson"><span>📂 导入作品文件 (.json)</span><small>打开之前保存或别人分享的 BrickLab 作品</small></button>
       <button class="dropdown-item" id="menuExportLdr"><span>🧩 导出 LDraw 场景 (.ldr)</span><small>可在 LeoCAD / Studio 等专业积木软件中打开</small></button>
+      <button class="dropdown-item" id="menuExportCsv"><span>🧾 导出零件采购清单 (.csv)</span><small>按编号/颜色/数量统计零件，附 BrickLink 购买查询链接</small></button>
       <div class="dropdown-sep"></div>
       <button class="dropdown-item" id="menuExportPng"><span>🖼️ 导出高清 3D 截图 (.png)</span><small>下载当前视角的作品图片</small></button>
     </div>
@@ -376,6 +424,7 @@
           <button class="tool-btn" data-tool="erase" title="快捷键 3（按住拖动可连续拆除）">⌫ 拆除</button>
           <div class="tool-sep"></div>
           <button class="tool-btn" id="btnRotate" title="旋转 90°（快捷键 R）">↻ 旋转 <kbd>R</kbd></button>
+          <button class="tool-btn tech-on" id="btnTechSnap" title="自动对齐销孔/十字轴轴线，齿轮按真实节圆中心距啮合对齿">⚙ 科技吸附</button>
           <button class="tool-btn btn-icon" id="btnUndo" title="撤销 (Ctrl+Z)" style="width:auto;padding:7px 9px">↶</button>
           <button class="tool-btn" id="btnRedo" title="重做 (Ctrl+Y)">↷</button>
           <div class="tool-sep"></div>
@@ -442,6 +491,7 @@
         <div class="float-card status-bar" id="statusBar">
           <span>零件 <b id="statusCount">0</b></span>
           <span id="statusPartInfo">已就绪</span>
+          <span id="techSnapHint" style="color:#0b7285;font-weight:600"></span>
           <span id="saveStateInfo" style="color:#7a8699">自动保存已开启</span>
         </div>
         <div class="float-card shortcut-hint">
@@ -491,6 +541,9 @@
         <div class="right-actions">
           <button class="btn btn-sm" id="btnReplayBuild">🎬 重播我的搭建</button>
           <button class="btn btn-sm" id="btnSaveLocal">⭐ 本地保存</button>
+        </div>
+        <div style="margin-top:6px">
+          <button class="btn btn-sm" id="btnInstructionQuick" style="width:100%">📖 生成分步说明书 (PDF)</button>
         </div>
 
         <div class="prop-card" style="margin-bottom:0">
@@ -551,6 +604,48 @@
 <input type="file" id="datFileInput" accept=".dat" multiple style="display:none" />
 <input type="file" id="jsonFileInput" accept=".json" style="display:none" />
 <div class="toast-wrap" id="toastWrap"></div>
+
+
+<input type="file" id="ldrFileInput" accept=".ldr,.mpd" multiple style="display:none">
+<div id="sharePreviewBanner">
+  <span class="spb-text">🔗 正在预览分享的模型（未覆盖你本地的自动存档）</span>
+  <button class="btn btn-sm btn-primary" id="btnShareKeep">保存为我的作品</button>
+  <button class="btn btn-sm" id="btnShareDownloadJson">下载 JSON 备份</button>
+  <button class="btn btn-sm" id="btnShareExit">退出预览，恢复我的模型</button>
+</div>
+<div id="shareModalOverlay" class="v9-modal-overlay">
+  <div class="v9-modal-card">
+    <div class="v9-modal-head"><h3>🔗 分享你的 3D 作品</h3><button class="v9-close" id="btnCloseShareModal">×</button></div>
+    <div class="v9-modal-body">
+      <p id="shareModalDesc" style="margin:0 0 10px;color:#475569;font-size:13.5px;line-height:1.6"></p>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="text" id="shareLinkInput" readonly style="flex:1;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#f8fafc">
+        <button class="btn btn-primary" id="btnCopyShareLink">复制链接</button>
+      </div>
+      <div style="margin-top:12px;font-size:12.5px;color:#64748b;line-height:1.7">
+        原理：作品数据经过压缩后直接编码在网址 <code>#s=</code> 后面，打开链接的人不需要登录，网站会自动还原模型。<br>
+        提示：包含大量在线零件或自定义零件的作品链接会更长；若链接超长可改用「导出作品文件 (.json)」发送给对方。
+      </div>
+    </div>
+  </div>
+</div>
+<div id="instructionModalOverlay" class="v9-modal-overlay">
+  <div class="v9-modal-card" style="width:min(1120px,96vw);height:92vh;display:flex;flex-direction:column">
+    <div class="v9-modal-head no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <h3 style="margin:0">📖 分步拼搭说明书</h3>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-primary" id="btnInstructionPrint">🖨️ 打印 / 另存为 PDF</button>
+        <button class="btn" id="btnInstructionDownloadHtml">⬇ 下载说明书网页 (.html)</button>
+        <button class="btn btn-icon" id="btnCloseInstructionModal" title="关闭">×</button>
+      </div>
+    </div>
+    <div class="no-print" style="padding:8px 20px;background:#eef6ff;color:#1d4ed8;font-size:12.5px;border-bottom:1px solid #dbeafe">
+      💡 点击「打印 / 另存为 PDF」后，在浏览器打印窗口的「目标打印机」中选择「另存为 PDF」，即可免费导出标准 PDF 文件。红色描边零件为当前步骤新添加的零件。
+    </div>
+    <div id="instructionModalBody" style="flex:1;overflow-y:auto;padding:20px;background:#eef1f6"></div>
+  </div>
+</div>
+<div id="printRoot"></div>
 
 <script type="importmap">
 {
@@ -1330,7 +1425,384 @@ const popAnims = [];
 function visibleBricksList() {
   return state.stepMode ? state.bricks.filter(b => b.step <= state.buildStep) : state.bricks;
 }
+if (state.techSnap === undefined) state.techSnap = localStorage.getItem('bricklab_techsnap') !== '0';
+function getBrickMatrixWorld(b, out) {
+  if (b.m4) return out.fromArray(b.m4);
+  out.makeRotationY(b.rot * Math.PI / 2);
+  const wp = brickWorldPos(b);
+  out.setPosition(wp.x, wp.y, wp.z);
+  return out;
+}
+
+// Detect exact cylindrical pin/axle hole centers (radius 0.3 world units = 6 LDU) in local bottom-center geometry
+function detectPinHolesOnGeo(p) {
+  const pos = p.geometry.attributes.position && p.geometry.attributes.position.array;
+  if (!pos || pos.length < 9) return [];
+  const out = [];
+  const axes = [{ a: 'x', u: 1, v: 2, w: 0 }, { a: 'y', u: 0, v: 2, w: 1 }, { a: 'z', u: 0, v: 1, w: 2 }];
+  for (const ax of axes) {
+    const cols = new Map();
+    for (let i = 0; i < pos.length / 3; i++) {
+      const u = pos[i * 3 + ax.u], v = pos[i * 3 + ax.v], w = pos[i * 3 + ax.w];
+      const k = Math.round(u * 50) + ',' + Math.round(v * 50);
+      let c = cols.get(k);
+      if (!c) { c = { u: +u.toFixed(3), v: +v.toFixed(3), wMin: w, wMax: w }; cols.set(k, c); }
+      else { if (w < c.wMin) c.wMin = w; if (w > c.wMax) c.wMax = w; }
+    }
+    const gens = [...cols.values()].filter(c => c.wMax - c.wMin >= 0.3);
+    if (gens.length > 900) {
+      // keep subset most likely to be hole walls (smaller segments with full axial span)
+      gens.sort((a, b) => (b.wMax - b.wMin) - (a.wMax - a.wMin));
+    }
+    const grid = new Map();
+    for (let i = 0; i < gens.length; i++) for (let j = i + 1; j < gens.length; j++) {
+      const a = gens[i], b = gens[j];
+      const du = b.u - a.u, dv = b.v - a.v, d = Math.hypot(du, dv);
+      if (d < 0.25 || d > 0.58) continue;
+      const mx = (a.u + b.u) / 2, my = (a.v + b.v) / 2;
+      const h = Math.sqrt(Math.max(0, 0.09 - (d / 2) * (d / 2)));
+      const ox = -dv / d * h, oy = du / d * h;
+      for (const [cu, cv] of [[mx + ox, my + oy], [mx - ox, my - oy]]) {
+        const k = Math.round(cu * 20) + ',' + Math.round(cv * 20);
+        let g = grid.get(k); if (!g) { g = { u: 0, v: 0, n: 0 }; grid.set(k, g); }
+        g.u += cu; g.v += cv; g.n++;
+      }
+    }
+    const tops = [...grid.values()].map(g => ({ u: g.u / g.n, v: g.v / g.n, n: g.n })).sort((a, b) => b.n - a.n);
+    for (const t of tops.slice(0, 200)) {
+      if (t.n < 5) continue;
+      if (out.some(h => h.axis === ax.a && Math.hypot(h.u - t.u, h.v - t.v) < 0.3)) continue;
+      let ring = gens.filter(g => Math.abs(Math.hypot(g.u - t.u, g.v - t.v) - 0.30) < 0.025);
+      if (ring.length < 12) continue;
+      const cu = ring.reduce((s, g) => s + g.u, 0) / ring.length, cv = ring.reduce((s, g) => s + g.v, 0) / ring.length;
+      ring = gens.filter(g => Math.abs(Math.hypot(g.u - cu, g.v - cv) - 0.30) < 0.015);
+      if (ring.length < 12) continue;
+      const u2 = ring.reduce((s, g) => s + g.u, 0) / ring.length, v2 = ring.reduce((s, g) => s + g.v, 0) / ring.length;
+      const sd = Math.sqrt(ring.reduce((s, g) => s + Math.pow(Math.hypot(g.u - u2, g.v - v2) - 0.30, 2), 0) / ring.length);
+      if (sd > 0.006) continue;
+      if (out.some(h => h.axis === ax.a && Math.hypot(h.u - u2, h.v - v2) < 0.3)) continue;
+      const bins = new Set(ring.map(g => Math.floor((Math.atan2(g.v - v2, g.u - u2) + Math.PI) / (2 * Math.PI) * 16)));
+      if (bins.size < 12) continue;
+      const wMin = Math.min(...ring.map(g => g.wMin)), wMax = Math.max(...ring.map(g => g.wMax));
+      if (wMax - wMin < 0.3) continue;
+      out.push({ axis: ax.a, u: u2, v: v2, w0: wMin, w1: wMax });
+    }
+  }
+  return out;
+}
+
+function ensureTechMeta(p) {
+  if (!p || p._techReady || !p.geometry) return p;
+  p._techReady = true;
+  p.geometry.computeBoundingBox();
+  const bb = p.geometry.boundingBox;
+  const sizeX = bb.max.x - bb.min.x, sizeY = bb.max.y - bb.min.y, sizeZ = bb.max.z - bb.min.z;
+  p.geoSize = { x: sizeX, y: sizeY, z: sizeZ };
+  const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2, mny = bb.min.y;
+  const rawHoles = detectPinHolesOnGeo(p);
+  const feats = [];
+  for (const h of rawHoles) {
+    if (h.axis === 'x') feats.push({ c: new THREE.Vector3((h.w0 + h.w1) / 2 - cx, h.u - mny, h.v - cz), d: new THREE.Vector3(1, 0, 0), half: (h.w1 - h.w0) / 2, kind: 'hole' });
+    else if (h.axis === 'y') feats.push({ c: new THREE.Vector3(h.u - cx, (h.w0 + h.w1) / 2 - mny, h.v - cz), d: new THREE.Vector3(0, 1, 0), half: (h.w1 - h.w0) / 2, kind: 'hole' });
+    else feats.push({ c: new THREE.Vector3(h.u - cx, h.v - mny, (h.w0 + h.w1) / 2 - cz), d: new THREE.Vector3(0, 0, 1), half: (h.w1 - h.w0) / 2, kind: 'hole' });
+  }
+  const en = p.en || '', zh = p.zh || '';
+  p.isGear = ((/gear/i.test(en) && !/rack|worm/i.test(en)) || (zh.includes('齿轮') && !zh.includes('齿条')));
+  if (p.isGear) {
+    const axis = sizeX <= sizeY && sizeX <= sizeZ ? 'x' : (sizeY <= sizeZ ? 'y' : 'z');
+    p.gearAxisLocal = new THREE.Vector3(axis === 'x' ? 1 : 0, axis === 'y' ? 1 : 0, axis === 'z' ? 1 : 0);
+    p.gearCenterLocal = new THREE.Vector3(0, sizeY / 2, 0);
+    const outerR = axis === 'x' ? (sizeY + sizeZ) / 4 : (axis === 'y' ? (sizeX + sizeZ) / 4 : (sizeX + sizeY) / 4);
+    p.gearOuterR = outerR;
+    p.gearPitchR = outerR * 0.92;
+    p.gearInnerR = outerR * 0.66;
+    p.gearThick = axis === 'x' ? sizeX : (axis === 'y' ? sizeY : sizeZ);
+    const mTooth = en.match(/(\d+)\s*tooth/i) || zh.match(/(\d+)\s*齿/);
+    p.gearToothCount = mTooth ? +mTooth[1] : Math.max(8, Math.round(p.gearPitchR * 16));
+    // Ensure a center hole feature exists along gear axis
+    const hasCenterHole = feats.some(f => Math.abs(f.c.x) < 0.15 && Math.abs(f.c.y - sizeY / 2) < 0.2 && Math.abs(f.c.z) < 0.15 && Math.abs(Math.abs(f.d.dot(p.gearAxisLocal)) - 1) < 0.05);
+    if (!hasCenterHole) {
+      feats.unshift({ c: p.gearCenterLocal.clone(), d: p.gearAxisLocal.clone(), half: p.gearThick / 2, kind: 'hole' });
+    }
+  }
+  if (!feats.length && /(axle|pin)/i.test(en)) {
+    const axisX = sizeX >= sizeZ;
+    feats.push({ c: new THREE.Vector3(0, sizeY / 2, 0), d: new THREE.Vector3(axisX ? 1 : 0, 0, axisX ? 0 : 1), half: Math.max(sizeX, sizeZ) / 2, kind: 'shaft' });
+  }
+  p.techFeatures = feats;
+  return p;
+}
+
+function halfExtentAlongRot(p, quat, axisWorld) {
+  ensureTechMeta(p);
+  const s = p.geoSize;
+  const ex = new THREE.Vector3(s.x / 2, 0, 0).applyQuaternion(quat);
+  const ey = new THREE.Vector3(0, s.y / 2, 0).applyQuaternion(quat);
+  const ez = new THREE.Vector3(0, 0, s.z / 2).applyQuaternion(quat);
+  return Math.abs(ex.dot(axisWorld)) + Math.abs(ey.dot(axisWorld)) + Math.abs(ez.dot(axisWorld));
+}
+
+function getPartWorldBox(b) {
+  const pb = PARTS.get(b.partKey);
+  if (!pb) return null;
+  ensureTechMeta(pb);
+  const wp = brickWorldPos(b);
+  if (b.m4) {
+    const m = new THREE.Matrix4().fromArray(b.m4);
+    return pb.geometry.boundingBox.clone().applyMatrix4(m);
+  }
+  const db = effDims(pb, b.rot);
+  return new THREE.Box3(
+    new THREE.Vector3(wp.x - db.ew / 2, wp.y, wp.z - db.ed / 2),
+    new THREE.Vector3(wp.x + db.ew / 2, wp.y + db.h * PLATE_H, wp.z + db.ed / 2)
+  );
+}
+
+function getGearWorldInfo(m4, p) {
+  ensureTechMeta(p);
+  if (!p.isGear) return null;
+  const m = m4.clone();
+  const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+  m.decompose(pos, q, sc);
+  return {
+    center: p.gearCenterLocal.clone().applyMatrix4(m),
+    axis: p.gearAxisLocal.clone().applyQuaternion(q).normalize(),
+    innerR: p.gearInnerR,
+    thick: p.gearThick
+  };
+}
+
+function isMatrixPlacementValid(m4, p, excludeUid = null, ignoreUids = null) {
+  ensureTechMeta(p);
+  const candBox = p.geometry.boundingBox.clone().applyMatrix4(m4);
+  if (state.baseSizeMode === 'bounded') {
+    const half = state.baseSize / 2;
+    if (candBox.min.x < -half || candBox.min.z < -half || candBox.max.x > half || candBox.max.z > half) return false;
+  }
+  const candGear = getGearWorldInfo(m4, p);
+  const m4Q = (() => { const q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(); m4.decompose(pos, q, sc); return q; })();
+  const candShafts = (p.techFeatures || []).filter(f => f.kind === 'shaft').map(f => ({
+    c: f.c.clone().applyMatrix4(m4), d: f.d.clone().applyQuaternion(m4Q).normalize()
+  }));
+  const eps = 0.04;
+  for (const b of visibleBricksList()) {
+    if (excludeUid !== null && b.uid === excludeUid) continue;
+    if (ignoreUids && ignoreUids.has(b.uid)) continue;
+    const pb = PARTS.get(b.partKey);
+    if (!pb) continue;
+    const bb = getPartWorldBox(b);
+    if (!bb) continue;
+    // Coaxial shaft-in-hole exemption: pins/axles may pass through aligned holes of this part
+    if (candShafts.length && pb.techFeatures && pb.techFeatures.some(f => f.kind === 'hole')) {
+      const mB = new THREE.Matrix4(); getBrickMatrixWorld(b, mB);
+      const qB = new THREE.Quaternion(), posB = new THREE.Vector3(), scB = new THREE.Vector3(); mB.decompose(posB, qB, scB);
+      const worldHoles = pb.techFeatures.filter(f => f.kind === 'hole').map(f => ({ c: f.c.clone().applyMatrix4(mB), d: f.d.clone().applyQuaternion(qB).normalize() }));
+      const passesThroughHole = candShafts.some(cs => worldHoles.some(wh => {
+        if (Math.abs(cs.d.dot(wh.d)) < 0.96) return false;
+        const w = new THREE.Vector3().subVectors(cs.c, wh.c);
+        const perp = w.clone().addScaledVector(wh.d, -w.dot(wh.d));
+        return perp.length() < 0.14;
+      }));
+      if (passesThroughHole) continue;
+    }
+    // Shrink boxes slightly so touching faces never count as overlap
+    if (candBox.max.x - eps <= bb.min.x || candBox.min.x + eps >= bb.max.x ||
+        candBox.max.z - eps <= bb.min.z || candBox.min.z + eps >= bb.max.z ||
+        candBox.max.y - eps <= bb.min.y || candBox.min.y + eps >= bb.max.y) continue;
+    // Gear-to-gear interlocking teeth exemption: if parallel and coplanar enough, use inner root circles
+    if (candGear && ensureTechMeta(pb).isGear) {
+      const bg = getGearWorldInfo(new THREE.Matrix4().fromArray(b.m4 || buildLatticeM4(b)), pb);
+      const dotA = Math.abs(candGear.axis.dot(bg.axis));
+      const delta = new THREE.Vector3().subVectors(bg.center, candGear.center);
+      const planeOff = Math.abs(delta.dot(candGear.axis));
+      if (dotA > 0.92 && planeOff < Math.max(candGear.thick, bg.thick) * 0.75) {
+        if (delta.length() >= (candGear.innerR + bg.innerR) * 0.95) continue; // teeth can mesh freely
+      }
+    }
+    return false;
+  }
+  return true;
+}
+
+function buildLatticeM4(b) {
+  const m = new THREE.Matrix4().makeRotationY(b.rot * Math.PI / 2);
+  const wp = brickWorldPos(b);
+  m.setPosition(wp.x, wp.y, wp.z);
+  return m.elements.slice();
+}
+
+function pointToRayDist(pt, ray) {
+  const toPt = new THREE.Vector3().subVectors(pt, ray.origin);
+  const t = Math.max(0, toPt.dot(ray.direction));
+  const closest = ray.origin.clone().addScaledVector(ray.direction, t);
+  return pt.distanceTo(closest);
+}
+function closestPointOnRayToLine(ray, linePt, lineDir) {
+  // Minimize |ray(t) - line(s)| via analytic normal equations
+  const u = ray.direction.clone().normalize(), v = lineDir.clone().normalize();
+  const w = new THREE.Vector3().subVectors(ray.origin, linePt);
+  const a = u.dot(u), b = u.dot(v), c = v.dot(v);
+  const d = u.dot(w), e = v.dot(w);
+  const denom = a * c - b * b;
+  if (Math.abs(denom) < 1e-6) return ray.origin.clone();
+  const t = (b * e - c * d) / denom;
+  return ray.origin.clone().addScaledVector(u, Math.max(0, t));
+}
+
+function makeTechTarget(m4, p, valid, techHint) {
+  const pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+  m4.decompose(pos, q, sc);
+  // Lattice fallback values for compatibility with legacy tools
+  const nx = Math.round(pos.x + state.baseSize / 2 - p.w / 2);
+  const nz = Math.round(pos.z + state.baseSize / 2 - p.d / 2);
+  const ny = Math.max(0, Math.round(pos.y / PLATE_H));
+  // Derive yaw around Y for display in UI
+  const e = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
+  let rot = state.rot;
+  if (Math.abs(e.y) < 0.5) rot = ((Math.round(Math.atan2(-e.z, e.x) / (Math.PI / 2)) % 4) + 4) % 4;
+  return { x: nx, y: ny, z: nz, ew: p.w, ed: p.d, h: p.h, valid, centerX: pos.x, centerZ: pos.z, m4: Array.from(m4.elements), rotOut: rot, techHint };
+}
+
+function applyTechSnap(p, baseT, raycaster, hit) {
+  ensureTechMeta(p);
+  const cursorPt = (hit && hit.point) ? hit.point.clone() : (baseT ? new THREE.Vector3(baseT.centerX, baseT.y * PLATE_H, baseT.centerZ) : new THREE.Vector3(0, 0, 0));
+  const basePos = new THREE.Vector3(baseT.centerX, baseT.y * PLATE_H, baseT.centerZ);
+  const baseQuat = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), state.rot * Math.PI / 2);
+  const nearby = [];
+  for (const b of state.bricks) {
+    const pb = PARTS.get(b.partKey);
+    if (!pb || !pb.geometry) continue;
+    ensureTechMeta(pb);
+    const _bwp = brickWorldPos(b);
+    const wp = new THREE.Vector3(_bwp.x, _bwp.y, _bwp.z);
+    const dist = wp.distanceTo(cursorPt);
+    if (dist < 22) nearby.push({ b, pb, dist });
+  }
+  nearby.sort((a, b) => a.dist - b.dist);
+
+  // 1. Gear-to-gear meshing
+  if (p.isGear) {
+    let bestG = null, bestScore = Infinity;
+    for (const item of nearby.slice(0, 30)) {
+      const gb = item.pb;
+      if (!gb.isGear) continue;
+      const M_gb = new THREE.Matrix4();
+      getBrickMatrixWorld(item.b, M_gb);
+      const posQ = new THREE.Vector3(), qG = new THREE.Quaternion(), scG = new THREE.Vector3();
+      M_gb.decompose(posQ, qG, scG);
+      const C_gb = gb.gearCenterLocal.clone().applyMatrix4(M_gb);
+      const A_gb = gb.gearAxisLocal.clone().applyQuaternion(qG).normalize();
+      const distC = C_gb.distanceTo(cursorPt);
+      if (distC > 14) continue;
+      const score = distC;
+      if (score < bestScore) { bestScore = score; bestG = { C_gb, A_gb, gb }; }
+    }
+    if (bestG) {
+      const { C_gb, A_gb, gb } = bestG;
+      // Align candidate disc axis parallel to reference gear axis, pick orientation closest to baseQuat
+      let qAlign = new THREE.Quaternion().setFromUnitVectors(p.gearAxisLocal, A_gb);
+      // Build stable in-plane basis U, V from A_gb
+      let U = new THREE.Vector3(1, 0, 0).sub(A_gb.clone().multiplyScalar(A_gb.x));
+      if (U.length() < 0.05) U = new THREE.Vector3(0, 0, 1).sub(A_gb.clone().multiplyScalar(A_gb.z));
+      U.normalize();
+      const V = new THREE.Vector3().crossVectors(A_gb, U).normalize();
+      const vRay = new THREE.Vector3().subVectors(cursorPt, C_gb);
+      vRay.sub(A_gb.clone().multiplyScalar(vRay.dot(A_gb)));
+      let theta = vRay.length() > 0.05 ? Math.atan2(vRay.dot(V), vRay.dot(U)) : 0;
+      theta = Math.round(theta / (Math.PI / 12)) * (Math.PI / 12); // 15-degree step
+      const dirVec = U.clone().multiplyScalar(Math.cos(theta)).addScaledVector(V, Math.sin(theta));
+      let D = gb.gearPitchR + p.gearPitchR + 0.02;
+      const qD = Math.round(D * 4) / 4;
+      if (Math.abs(qD - D) < 0.08) D = qD;
+      const C_new = C_gb.clone().addScaledVector(dirVec, D);
+      const qPhase = new THREE.Quaternion().setFromAxisAngle(p.gearAxisLocal, Math.PI / p.gearToothCount);
+      const qFinal = qAlign.clone().multiply(qPhase);
+      const off = p.gearCenterLocal.clone().applyQuaternion(qFinal);
+      const posBottom = C_new.clone().sub(off);
+      if (state.baseSizeMode !== 'none' && posBottom.y < 0) posBottom.y = 0;
+      const m4 = new THREE.Matrix4().compose(posBottom, qFinal, new THREE.Vector3(1, 1, 1));
+      const valid = isMatrixPlacementValid(m4, p);
+      const t = makeTechTarget(m4, p, valid, '齿轮啮合：已对齐同平面并自动对齿（中心距 ' + D.toFixed(2) + ' 凸点）');
+      return t;
+    }
+  }
+
+  // 2. Coaxial hole/shaft snap
+  if (p.techFeatures && p.techFeatures.length) {
+    const wfs = [];
+    for (const item of nearby.slice(0, 25)) {
+      const pb = item.pb;
+      if (!pb.techFeatures || !pb.techFeatures.length) continue;
+      const M = new THREE.Matrix4();
+      getBrickMatrixWorld(item.b, M);
+      const posQ = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3();
+      M.decompose(posQ, q, sc);
+      for (const f of pb.techFeatures) {
+        const cW = f.c.clone().applyMatrix4(M);
+        const dW = f.d.clone().applyQuaternion(q).normalize();
+        const halfThick = halfExtentAlongRot(pb, q, dW);
+        wfs.push({ ownerUid: item.b.uid, pb, cW, dW, kind: f.kind, halfThick });
+      }
+    }
+    const pFeats = p.techFeatures.slice(0, 16);
+    let best = null;
+    for (const pf of pFeats) {
+      for (const wf of wfs) {
+        const isInsert = (pf.kind === 'shaft' && wf.kind === 'hole') || (pf.kind === 'hole' && wf.kind === 'shaft');
+        const isHoleStack = (pf.kind === 'hole' && wf.kind === 'hole');
+        if (!isInsert && !isHoleStack) continue;
+        // Distance from cursor point to existing axis line
+        const w = new THREE.Vector3().subVectors(cursorPt, wf.cW);
+        const along = w.dot(wf.dW);
+        const perpV = w.clone().addScaledVector(wf.dW, -along);
+        if (perpV.length() > 4.2) continue;
+        for (const sgn of [1, -1]) {
+          const targetDir = wf.dW.clone().multiplyScalar(sgn);
+          const vRot = pf.d.clone().applyQuaternion(baseQuat);
+          const qDelta = new THREE.Quaternion().setFromUnitVectors(vRot, targetDir);
+          const qCand = qDelta.clone().multiply(baseQuat);
+          const off = pf.c.clone().applyQuaternion(qCand);
+          let targetFeatCenter, hint, ignore = new Set();
+          if (isInsert) {
+            targetFeatCenter = wf.cW.clone();
+            if (pf.kind === 'shaft') {
+              hint = '十字轴/销已同轴插入孔位';
+              // Add all coaxial hole-hosting bricks to ignore list as well
+              ignore.add(wf.ownerUid);
+              for (const other of wfs) {
+                if (other.kind !== 'hole' || Math.abs(other.dW.dot(wf.dW)) < 0.97) continue;
+                const dw = new THREE.Vector3().subVectors(other.cW, wf.cW);
+                const dp = dw.clone().addScaledVector(wf.dW, -dw.dot(wf.dW));
+                if (dp.length() < 0.14) ignore.add(other.ownerUid);
+              }
+            } else { hint = '轴孔已套入十字轴（同轴对齐）'; ignore.add(wf.ownerUid); }
+          } else {
+            const halfNew = halfExtentAlongRot(p, qCand, wf.dW);
+            const dirSign = along >= 0 ? 1 : -1;
+            targetFeatCenter = wf.cW.clone().addScaledVector(wf.dW, dirSign * (halfNew + wf.halfThick));
+            hint = '销孔同轴对齐（沿销轴贴合叠放）';
+          }
+          const posBottom = targetFeatCenter.clone().sub(off);
+          // Snap candidate's feature must be near cursor ray (avoid yanking from far away)
+          const featWorld = posBottom.clone().add(off);
+          const dRay = pointToRayDist(featWorld, raycaster.ray);
+          if (dRay > 6.5) continue;
+          const score = dRay * 2 + posBottom.distanceTo(basePos) * 0.3;
+          if (!best || score < best.score) {
+            const m4 = new THREE.Matrix4().compose(posBottom, qCand, new THREE.Vector3(1, 1, 1));
+            const valid = isMatrixPlacementValid(m4, p, null, ignore);
+            if (valid) best = { score, t: makeTechTarget(m4, p, valid, hint) };
+          }
+        }
+      }
+    }
+    if (best) return best.t;
+  }
+  return baseT;
+}
+
 function brickWorldPos(b) {
+  if (b.m4) return { x: b.m4[12], y: b.m4[13], z: b.m4[14] };
   const p = PARTS.get(b.partKey);
   const ew = p ? effDims(p, b.rot).ew : 1;
   const ed = p ? effDims(p, b.rot).ed : 1;
@@ -1351,9 +1823,13 @@ function syncSceneMeshes(popSet = null) {
     const p = PARTS.get(b.partKey);
     if (!p || !p.geometry) continue;
     const mesh = new THREE.Mesh(p.geometry, getMaterial(b.color, p.transparent));
-    const wp = brickWorldPos(b);
-    mesh.position.set(wp.x, wp.y, wp.z);
-    mesh.rotation.y = b.rot * Math.PI / 2;
+    if (b.m4) {
+      new THREE.Matrix4().fromArray(b.m4).decompose(mesh.position, mesh.quaternion, mesh.scale);
+    } else {
+      const wp = brickWorldPos(b);
+      mesh.position.set(wp.x, wp.y, wp.z);
+      mesh.rotation.y = b.rot * Math.PI / 2;
+    }
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.userData.uid = b.uid;
@@ -1383,9 +1859,13 @@ function rebuildNextPreview() {
     const p = PARTS.get(b.partKey);
     if (!p || !p.geometry) continue;
     const mesh = new THREE.Mesh(p.geometry, nextGhostMat);
-    const wp = brickWorldPos(b);
-    mesh.position.set(wp.x, wp.y, wp.z);
-    mesh.rotation.y = b.rot * Math.PI / 2;
+    if (b.m4) {
+      new THREE.Matrix4().fromArray(b.m4).decompose(mesh.position, mesh.quaternion, mesh.scale);
+    } else {
+      const wp = brickWorldPos(b);
+      mesh.position.set(wp.x, wp.y, wp.z);
+      mesh.rotation.y = b.rot * Math.PI / 2;
+    }
     nextGhostGroup.add(mesh);
   }
 }
@@ -1407,6 +1887,15 @@ function updateSelectionBox() {
 function bricksOverlapPos(b, x, y, z, ew, ed, h) {
   const pb = PARTS.get(b.partKey);
   if (!pb) return false;
+  if (b.m4) {
+    const bb = getPartWorldBox(b);
+    const wx0 = x - state.baseSize / 2, wz0 = z - state.baseSize / 2, wy0 = y * PLATE_H;
+    const wx1 = wx0 + ew, wz1 = wz0 + ed, wy1 = wy0 + h * PLATE_H;
+    const eps = 0.04;
+    return !(wx1 - eps <= bb.min.x || wx0 + eps >= bb.max.x ||
+             wz1 - eps <= bb.min.z || wz0 + eps >= bb.max.z ||
+             wy1 - eps <= bb.min.y || wy0 + eps >= bb.max.y);
+  }
   const db = effDims(pb, b.rot);
   return x < b.x + db.ew && b.x < x + ew &&
          z < b.z + db.ed && b.z < z + ed &&
@@ -1450,9 +1939,23 @@ function computePlacementTarget(raycaster) {
     baseplate.box.position.y = (state.airLift || 0) * PLATE_H;
     baseplate.box.updateMatrixWorld();
   }
+  ensureTechMeta(p);
   const targets = [baseplate.box, ...brickGroup.children];
   const hits = raycaster.intersectObjects(targets, false);
-  if (!hits.length) return null;
+  if (!hits.length) {
+    if (state.techSnap && (p.isGear || (p.techFeatures && p.techFeatures.length))) {
+      const planeY = (state.baseSizeMode === 'none' ? (state.airLift || 0) * PLATE_H : 0);
+      const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -planeY);
+      const pt = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(plane, pt)) {
+        // Synthetic top-down placement at cursor plane for tech snap
+        const baseT = { x: Math.floor(pt.x), y: Math.max(0, Math.round(planeY / PLATE_H)), z: Math.floor(pt.z), ew, ed, h, valid: true, centerX: pt.x, centerZ: pt.z };
+        const fakeHit = { point: pt, object: baseplate.box, face: { normal: new THREE.Vector3(0, 1, 0) } };
+        return applyTechSnap(p, baseT, raycaster, fakeHit);
+      }
+    }
+    return null;
+  }
   const hit = hits[0];
   let n = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
   let ix, iz, y;
@@ -1482,7 +1985,11 @@ function computePlacementTarget(raycaster) {
     }
   }
   const valid = isPlacementValid(ix, y, iz, ew, ed, h);
-  return { x: ix, y, z: iz, ew, ed, h, valid, centerX: ix - N / 2 + ew / 2, centerZ: iz - N / 2 + ed / 2 };
+  const baseT = { x: ix, y, z: iz, ew, ed, h, valid, centerX: ix - N / 2 + ew / 2, centerZ: iz - N / 2 + ed / 2 };
+  if (state.techSnap && (p.isGear || (p.techFeatures && p.techFeatures.length))) {
+    return applyTechSnap(p, baseT, raycaster, hit);
+  }
+  return baseT;
 }
 
 function hasOverlapAt(x, y, z, ew, ed, h, excludeUid = null) {
@@ -1503,10 +2010,19 @@ function updateGhostFromTarget(t) {
   ghostMesh.geometry = p.geometry;
   ghostMat.color.set(t.valid ? state.color : '#ff2020');
   ghostMat.opacity = t.valid ? 0.52 : 0.38;
-  ghostMesh.position.set(t.centerX, t.y * PLATE_H, t.centerZ);
-  ghostMesh.rotation.y = state.rot * Math.PI / 2;
+  if (t.m4) {
+    ghostMesh.matrixAutoUpdate = false;
+    ghostMesh.matrix.fromArray(t.m4);
+    ghostMesh.position.setFromMatrixPosition(ghostMesh.matrix);
+  } else {
+    ghostMesh.matrixAutoUpdate = true;
+    ghostMesh.position.set(t.centerX, t.y * PLATE_H, t.centerZ);
+    ghostMesh.rotation.y = state.rot * Math.PI / 2;
+  }
   ghostMesh.visible = true;
   currentHoverTarget = t;
+  const hintEl = $('techSnapHint');
+  if (hintEl) hintEl.textContent = t.techHint ? ('⚙ ' + t.techHint) : (state.techSnap ? '科技吸附开启中（靠近销孔/齿轮自动对齐）' : '');
 }
 
 function cloneBricksList(list) { return JSON.parse(JSON.stringify(list)); }
@@ -1553,6 +2069,7 @@ function doRedo() {
 
 let autosaveTimer = null;
 function scheduleAutosave() {
+  if (state.sharePreview) return;
   if (autosaveTimer) clearTimeout(autosaveTimer);
   $('saveStateInfo').textContent = '正在保存…';
   autosaveTimer = setTimeout(() => {
@@ -1588,7 +2105,7 @@ function serializeModelData() {
   return {
     app: 'BrickLab', version: 2, name: state.modelName, savedAt: new Date().toISOString(),
     baseColor: state.baseColor, baseSize: state.baseSize, baseSizeMode: state.baseSizeMode,
-    bricks: state.bricks.map(b => ({ partKey: b.partKey, x: b.x, y: b.y, z: b.z, rot: b.rot, color: b.color, step: b.step })),
+    bricks: state.bricks.map(b => ({ partKey: b.partKey, x: b.x, y: b.y, z: b.z, rot: b.rot, color: b.color, step: b.step, ...(b.m4 ? { m4: b.m4 } : {}) })),
     customParts
   };
 }
@@ -1627,11 +2144,13 @@ async function restoreModelData(data) {
   for (const rb of data.bricks) {
     const pk = rb.partKey || ('b:' + rb.partId);
     if (!PARTS.has(pk)) continue;
-    state.bricks.push({
+    const nb = {
       uid: uidCounter++, partKey: pk,
       x: rb.x|0, y: rb.y|0, z: rb.z|0, rot: ((rb.rot ?? rb.r ?? 0) % 4 + 4) % 4,
       color: hexUpper(rb.color || rb.c || '#C91A09'), step: rb.step || (maxStep + 1)
-    });
+    };
+    if (Array.isArray(rb.m4) && rb.m4.length === 16) nb.m4 = rb.m4.slice();
+    state.bricks.push(nb);
     maxStep = Math.max(maxStep, state.bricks[state.bricks.length - 1].step);
   }
   state.totalSteps = Math.max(1, maxStep);
@@ -1650,7 +2169,8 @@ async function restoreModelData(data) {
 function addBrickAtTarget(t) {
   if (!t || !t.valid) return false;
   const step = state.stepMode ? state.buildStep : (state.totalSteps + 1);
-  const b = { uid: uidCounter++, partKey: state.activePartKey, x: t.x, y: t.y, z: t.z, rot: state.rot, color: state.color, step };
+  const b = { uid: uidCounter++, partKey: state.activePartKey, x: t.x, y: t.y, z: t.z, rot: (t.rotOut !== undefined ? t.rotOut : state.rot), color: state.color, step };
+  if (t.m4) b.m4 = Array.from(t.m4);
   commitSnapshot();
   state.bricks.push(b);
   if (state.stepMode) state.buildStep = Math.min(state.buildStep + 1, Math.max(1, ...state.bricks.map(x => x.step)));
@@ -2138,6 +2658,7 @@ window.addEventListener('pointermove', (e) => {
         const nx = Math.round(targetWX + state.baseSize / 2 - ew / 2);
         const nz = Math.round(targetWZ + state.baseSize / 2 - ed / 2);
         if (isPlacementValid(nx, dragCandidate.y, nz, ew, ed, h, dragCandidate.uid)) {
+          if (dragCandidate.m4) delete dragCandidate.m4;
           dragCandidate.x = nx; dragCandidate.z = nz;
           const mesh = brickMeshes.get(dragCandidate.uid);
           if (mesh) { const wp = brickWorldPos(dragCandidate); mesh.position.set(wp.x, wp.y, wp.z); }
@@ -2836,8 +3357,8 @@ function exportLdrScene() {
     const p = PARTS.get(b.partKey);
     if (!p) continue;
     const wp = brickWorldPos(b);
-    const W = new THREE.Matrix4().makeRotationY(b.rot * Math.PI / 2);
-    W.setPosition(wp.x, wp.y, wp.z);
+    const W = b.m4 ? new THREE.Matrix4().fromArray(b.m4) : new THREE.Matrix4().makeRotationY(b.rot * Math.PI / 2);
+    if (!b.m4) W.setPosition(wp.x, wp.y, wp.z);
     // fMat maps original LDraw LDU -> normalized local geometry coordinates
     let fMat = p.fMatExact || (p.localToLdraw ? p.localToLdraw.clone().invert() : null);
     if (!fMat) {
@@ -2880,6 +3401,24 @@ $('menuExportJson').addEventListener('click', exportJson);
 $('menuImportJson').addEventListener('click', () => { $('jsonFileInput').value=''; $('jsonFileInput').click(); });
 $('menuExportLdr').addEventListener('click', exportLdrScene);
 $('menuExportPng').addEventListener('click', exportPngSnapshot);
+
+function refreshTechSnapBtn() {
+  const btn = $('btnTechSnap');
+  if (!btn) return;
+  btn.classList.toggle('tech-on', !!state.techSnap);
+  btn.textContent = state.techSnap ? '⚙ 科技吸附：开' : '⚙ 科技吸附：关';
+}
+if ($('btnTechSnap')) {
+  refreshTechSnapBtn();
+  $('btnTechSnap').addEventListener('click', () => {
+    state.techSnap = !state.techSnap;
+    localStorage.setItem('bricklab_techsnap', state.techSnap ? '1' : '0');
+    refreshTechSnapBtn();
+    toast(state.techSnap ? '已开启科技吸附：靠近销孔/十字轴自动同轴对齐，齿轮自动按节圆对齿' : '已关闭科技吸附，恢复普通网格拼搭');
+    if (state.tool === 'place') { ghostMesh.visible = false; currentHoverTarget = null; }
+  });
+}
+window.BRICKLAB_TECH = { ensureTechMeta, detectPinHolesOnGeo, getBrickMatrixWorld, isMatrixPlacementValid, applyTechSnap, getPartWorldBox };
 
 // Local saved models list
 $('btnSaveLocal').addEventListener('click', () => {
@@ -3045,7 +3584,7 @@ function resetCameraView(mode) {
     for (const b of state.bricks) {
       const p = PARTS.get(b.partKey);
       const ew = p ? effDims(p, b.rot).ew : 2, ed = p ? effDims(p, b.rot).ed : 2, h = p ? p.h : 3;
-      const wx = b.x - N / 2 + ew/2, wz = b.z - N / 2 + ed/2, wy = b.y * PLATE_H;
+      const _wp = brickWorldPos(b); const wx = _wp.x, wz = _wp.z, wy = _wp.y;
       minX = Math.min(minX, wx - ew/2); maxX = Math.max(maxX, wx + ew/2);
       minZ = Math.min(minZ, wz - ed/2); maxZ = Math.max(maxZ, wz + ed/2);
       maxY = Math.max(maxY, wy + h * PLATE_H + 0.5);
@@ -3149,14 +3688,14 @@ $('btnSelUp').addEventListener('click', () => {
   const b = state.selectedUid != null ? state.bricks.find(x => x.uid === state.selectedUid) : null;
   if (!b) return;
   const p = PARTS.get(b.partKey); const { ew, ed, h } = effDims(p, b.rot);
-  if (isPlacementValid(b.x, b.y + 1, b.z, ew, ed, h, b.uid)) { commitSnapshot(); b.y += 1; syncSceneMeshes(); scheduleAutosave(); }
+  if (isPlacementValid(b.x, b.y + 1, b.z, ew, ed, h, b.uid)) { commitSnapshot(); delete b.m4; b.y += 1; syncSceneMeshes(); scheduleAutosave(); }
   else toast('上方空间被占用，无法上移', 'error');
 });
 $('btnSelDown').addEventListener('click', () => {
   const b = state.selectedUid != null ? state.bricks.find(x => x.uid === state.selectedUid) : null;
   if (!b || b.y < 1) { toast('已经到达底板最低层'); return; }
   const p = PARTS.get(b.partKey); const { ew, ed, h } = effDims(p, b.rot);
-  if (isPlacementValid(b.x, b.y - 1, b.z, ew, ed, h, b.uid)) { commitSnapshot(); b.y -= 1; syncSceneMeshes(); scheduleAutosave(); }
+  if (isPlacementValid(b.x, b.y - 1, b.z, ew, ed, h, b.uid)) { commitSnapshot(); delete b.m4; b.y -= 1; syncSceneMeshes(); scheduleAutosave(); }
   else toast('下方有其他积木支撑，无法下移', 'error');
 });
 
@@ -3265,7 +3804,730 @@ function renderPropThumbRefresh() {
   $('propThumb').innerHTML = `<img src="${getThumb(p.key, state.color, true)}" alt="">`;
 }
 
-boot();
+boot().then(() => { setTimeout(() => { checkIncomingShareLink(); }, 350); });
+
+window.BRICKLAB_API = { THREE, PARTS, state, setActivePart, addBrickAtTarget, computePlacementTarget, syncSceneMeshes, loadOnlinePart, brickWorldPos, scene, camera, controls, get renderer(){ return renderer; }, get visibleList(){ return visibleBricksList(); } };
+
+/* =========================================================================
+   v9 Features: LDR/MPD Import, Share Link, CSV BOM, Step-by-step PDF Instructions
+   ========================================================================= */
+
+// Close save dropdown helper when clicking new menu items
+function closeSaveMenuSafe() {
+  const m = $('saveMenu');
+  if (m) m.classList.remove('open', 'show');
+}
+
+// --- LDraw Color Table ---
+const LDRAW_CODE_HEX = {
+  0:'#05131D',1:'#0055BF',2:'#237841',3:'#008F9B',4:'#C91A09',5:'#C870A0',6:'#583927',7:'#9BA19D',8:'#6B5B55',9:'#B4D2E3',
+  10:'#4B9F4A',11:'#55A49B',12:'#FF6D77',13:'#FC97AC',14:'#F2CD37',15:'#FFFFFF',17:'#8FCD9B',18:'#F5CD2F',19:'#E4CD9E',20:'#C9A0DC',
+  25:'#FE8A18',26:'#923978',27:'#BBE90B',28:'#958A73',29:'#E4ADC8',32:'#1B2A34',33:'#0020A0',34:'#00852B',35:'#5EA0A8',36:'#C91A09',
+  41:'#F5CD2F',43:'#0055BF',45:'#F56617',46:'#F4F954',47:'#BBE90B',70:'#D09168',71:'#A0A5A9',72:'#6C6E68',73:'#7F807F',84:'#C870A0',
+  283:'#D09168',284:'#A85A38',286:'#352100',297:'#AA7F2E',308:'#352A1E',312:'#7A5B3E',313:'#8D6B4F',320:'#720012',321:'#00451B',
+  323:'#008F9B',326:'#BBE90B',330:'#9B8E44',335:'#36AEBF',350:'#5B93BD',353:'#8A8F94',355:'#A5A5A5',378:'#7C9C85',379:'#6074A1',
+  380:'#8C7C62',381:'#E57D05',382:'#B4883B',378:'#7C9C85'
+};
+function hexFromLdrawColor(codeStr, inheritHex) {
+  const s = String(codeStr).trim();
+  if (/^0x[0-9a-f]{6}$/i.test(s)) return '#' + s.slice(4).toUpperCase();
+  const n = parseInt(s, 10);
+  if (n === 16 && inheritHex) return inheritHex;
+  if (LDRAW_CODE_HEX[n]) return LDRAW_CODE_HEX[n];
+  const pal = PALETTE.find(p => Number(p.code) === n);
+  if (pal) return hexUpper(pal.hex);
+  return '#C91A09';
+}
+
+// --- Progress overlay for long imports ---
+let importOverlayEl = null;
+function showImportProgress(text, ratio) {
+  if (!importOverlayEl) {
+    importOverlayEl = document.createElement('div');
+    importOverlayEl.style.cssText = 'position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:2000;display:flex;align-items:center;justify-content:center';
+    importOverlayEl.innerHTML = '<div style="background:#fff;border-radius:14px;padding:24px 30px;min-width:320px;box-shadow:0 12px 40px rgba(0,0,0,0.2)">' +
+      '<div id="impProgText" style="font-weight:600;color:#1e293b;margin-bottom:12px;font-size:14px"></div>' +
+      '<div style="height:8px;background:#e2e8f0;border-radius:5px;overflow:hidden"><div id="impProgBar" style="height:100%;width:0%;background:#c91a09;transition:width .2s"></div></div></div>';
+    document.body.appendChild(importOverlayEl);
+  }
+  importOverlayEl.style.display = 'flex';
+  const t = importOverlayEl.querySelector('#impProgText');
+  const b = importOverlayEl.querySelector('#impProgBar');
+  if (t) t.textContent = text;
+  if (b) b.style.width = Math.max(2, Math.round((ratio || 0) * 100)) + '%';
+}
+function hideImportProgress() {
+  if (importOverlayEl) importOverlayEl.style.display = 'none';
+}
+
+// Parse .ldr / .mpd content into flat list of { id, M (Matrix4 in LDraw space), colorHex }
+function parseLDrawToInstances(text, fileName) {
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  const blocks = new Map();
+  const order = [];
+  let curName = null, curLines = null;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    const upper = line.toUpperCase();
+    if (upper.startsWith('0 FILE ')) {
+      curName = line.slice(7).trim();
+      curLines = [];
+      const key = curName.toLowerCase().replace(/\\/g, '/');
+      if (!blocks.has(key)) { blocks.set(key, curLines); order.push({ key, lines: curLines }); }
+      else { curLines = blocks.get(key); }
+    } else if (upper === '0 NOFILE') {
+      curName = null; curLines = null;
+    } else if (curLines) {
+      curLines.push(line);
+    } else {
+      // Lines outside FILE blocks (plain .ldr)
+      if (!blocks.has('__main__')) { blocks.set('__main__', []); order.push({ key: '__main__', lines: blocks.get('__main__') }); }
+      blocks.get('__main__').push(line);
+    }
+  }
+  let mainLines = [];
+  if (blocks.has('__main__') && blocks.get('__main__').some(l => l.startsWith('1 '))) {
+    mainLines = blocks.get('__main__');
+  } else {
+    const named = order.filter(o => o.key !== '__main__');
+    mainLines = named.length ? named[0].lines : (blocks.get('__main__') || lines.filter(l => l.trim()));
+  }
+
+  const instances = [];
+  let skippedSubparts = 0, truncated = false;
+  const MAX_BRICKS = 4000;
+
+  function expand(lines, M_parent, colorInherit, depth) {
+    if (depth > 10 || truncated) return;
+    for (const line of lines) {
+      if (instances.length >= MAX_BRICKS) { truncated = true; break; }
+      const t = line.split(/\s+/);
+      if (t[0] !== '1' || t.length < 15) continue;
+      const nums = t.slice(2, 14).map(Number);
+      if (nums.some(n => !Number.isFinite(n))) continue;
+      const fileRef = t.slice(14).join(' ').replace(/["']/g, '').replace(/\\/g, '/').trim();
+      const lowerRef = fileRef.toLowerCase();
+      const M_line = new THREE.Matrix4().set(
+        nums[3], nums[4], nums[5], nums[0],
+        nums[6], nums[7], nums[8], nums[1],
+        nums[9], nums[10], nums[11], nums[2],
+        0, 0, 0, 1
+      );
+      const M_combined = new THREE.Matrix4().multiplyMatrices(M_parent, M_line);
+      if (lowerRef.endsWith('.dat')) {
+        if (lowerRef.startsWith('s/') || lowerRef.includes('/s/')) { skippedSubparts++; continue; }
+        const base = lowerRef.split('/').pop().replace(/\.dat$/i, '');
+        if (!base) continue;
+        const colHex = hexFromLdrawColor(t[1], colorInherit);
+        instances.push({ id: base, M: M_combined, colorHex: colHex });
+      } else if (lowerRef.endsWith('.ldr') || lowerRef.endsWith('.mpd')) {
+        const key = lowerRef;
+        const baseKey = lowerRef.split('/').pop();
+        const sub = blocks.get(key) || blocks.get(baseKey);
+        if (sub) expand(sub, M_combined, hexFromLdrawColor(t[1], colorInherit), depth + 1);
+        else skippedSubparts++;
+      }
+    }
+  }
+
+  expand(mainLines, new THREE.Matrix4(), null, 0);
+  return { instances, skippedSubparts, truncated };
+}
+
+async function importLdrTextFiles(files) {
+  const fileArr = Array.from(files || []);
+  if (!fileArr.length) return { added: 0 };
+  showImportProgress('正在解析 LDraw 模型文件…', 0.05);
+  await new Promise(r => setTimeout(r, 30));
+  let allInstances = [];
+  let totalSkipped = 0, anyTruncated = false;
+  try {
+    for (const f of fileArr) {
+      const txt = await f.text();
+      const r = parseLDrawToInstances(txt, f.name);
+      allInstances = allInstances.concat(r.instances);
+      totalSkipped += r.skippedSubparts;
+      anyTruncated = anyTruncated || r.truncated;
+    }
+  } catch (err) {
+    hideImportProgress();
+    toast('解析 LDraw 文件失败：' + err.message, 'error');
+    throw err;
+  }
+  if (!allInstances.length) {
+    hideImportProgress();
+    toast('文件中未找到可导入的积木零件（仅支持 LDraw .ldr / .mpd 场景文件）', 'error');
+    return { added: 0 };
+  }
+
+  // Determine unique part numbers and how to get their Part objects
+  const uniqueIds = [...new Set(allInstances.map(x => x.id))];
+  const partKeyMap = new Map(); // id -> partKey
+  const toLoadOnline = [];
+  for (const id of uniqueIds) {
+    const bk = 'b:' + id;
+    if (PARTS.has(bk) && PARTS.get(bk).geometry) partKeyMap.set(id, bk);
+    else {
+      partKeyMap.set(id, 'o:' + id);
+      if (!(PARTS.has('o:' + id) && PARTS.get('o:' + id).geometry)) toLoadOnline.push(id);
+    }
+  }
+
+  let loadedCount = 0;
+  showImportProgress('正在从 LDraw 库加载零件几何：0 / ' + toLoadOnline.length + ' 种', 0.1);
+  const CONCURRENCY = 6;
+  let cursor = 0;
+  async function worker() {
+    while (cursor < toLoadOnline.length) {
+      const id = toLoadOnline[cursor++];
+      try { await loadOnlinePart(id); } catch (e) { console.warn('Failed to load part', id, e); }
+      loadedCount++;
+      if (loadedCount % 4 === 0 || loadedCount === toLoadOnline.length) {
+        showImportProgress('正在从 LDraw 库加载零件几何：' + loadedCount + ' / ' + toLoadOnline.length + ' 种', 0.1 + 0.8 * (loadedCount / Math.max(1, toLoadOnline.length)));
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+
+  const S_inv = new THREE.Matrix4().makeScale(0.05, -0.05, 0.05); // LDraw LDU -> world units (Y up)
+  const newBricks = [];
+  let missingParts = 0;
+  const baseStepOffset = state.totalSteps || 1;
+
+  for (const inst of allInstances) {
+    const pk = partKeyMap.get(inst.id);
+    const p = PARTS.get(pk);
+    if (!p || !p.geometry) { missingParts++; continue; }
+    let l2l = p.localToLdraw;
+    if (!l2l) {
+      const yb = (p.h || 1) * 8;
+      l2l = new THREE.Matrix4().makeScale(20, -20, 20);
+      l2l.setPosition(0, yb, 0);
+    }
+    const W = new THREE.Matrix4().multiplyMatrices(S_inv, inst.M).multiply(l2l);
+    const m4 = W.elements.map(v => +v.toFixed(5));
+    const tx = m4[12], ty = m4[13], tz = m4[14];
+    const ew = p.w || 1, ed = p.d || 1;
+    const nx = Math.round(tx + state.baseSize / 2 - ew / 2);
+    const nz = Math.round(tz + state.baseSize / 2 - ed / 2);
+    const ny = Math.max(0, Math.round(ty / PLATE_H));
+    newBricks.push({
+      uid: uidCounter++, partKey: pk, x: nx, y: ny, z: nz, rot: 0,
+      color: inst.colorHex, step: 1, m4
+    });
+  }
+
+  if (!newBricks.length) {
+    hideImportProgress();
+    toast('未能加载任何零件几何（请检查网络能否访问 LDraw 零件库）', 'error');
+    return { added: 0 };
+  }
+
+  // Center model on world origin X/Z and place bottom at y=0
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, minZ = Infinity, maxZ = -Infinity;
+  const tmpM = new THREE.Matrix4();
+  for (const b of newBricks) {
+    const p = PARTS.get(b.partKey);
+    tmpM.fromArray(b.m4);
+    if (!p.geometry.boundingBox) p.geometry.computeBoundingBox();
+    const box = p.geometry.boundingBox.clone().applyMatrix4(tmpM);
+    minX = Math.min(minX, box.min.x); maxX = Math.max(maxX, box.max.x);
+    minY = Math.min(minY, box.min.y);
+    minZ = Math.min(minZ, box.min.z); maxZ = Math.max(maxZ, box.max.z);
+  }
+  const offX = -(minX + maxX) / 2, offY = -minY, offZ = -(minZ + maxZ) / 2;
+  for (const b of newBricks) {
+    b.m4[12] = +(b.m4[12] + offX).toFixed(4);
+    b.m4[13] = +(b.m4[13] + offY).toFixed(4);
+    b.m4[14] = +(b.m4[14] + offZ).toFixed(4);
+    b.x = Math.round(b.m4[12] + state.baseSize / 2 - 0.5);
+    b.z = Math.round(b.m4[14] + state.baseSize / 2 - 0.5);
+    b.y = Math.max(0, Math.round(b.m4[13] / PLATE_H));
+  }
+
+  // Assign build steps by height courses for step-by-step instructions
+  const sortedByY = newBricks.map((b, i) => ({ b, y: b.m4[13], i })).sort((a, b) => a.y - b.y || a.i - b.i);
+  let curStep = 1, lastY = sortedByY.length ? sortedByY[0].y : 0;
+  for (const item of sortedByY) {
+    if (Math.abs(item.y - lastY) > PLATE_H * 1.2) { curStep++; lastY = item.y; }
+    item.b.step = curStep;
+  }
+
+  commitSnapshot();
+  if (state.sharePreview) { state.sharePreview = false; $('sharePreviewBanner').classList.remove('show'); }
+  state.bricks = state.bricks.concat(newBricks);
+  state.totalSteps = Math.max(state.totalSteps || 1, curStep);
+  state.buildStep = state.totalSteps;
+  state.stepMode = false;
+  state.selectedUid = null;
+  syncSceneMeshes();
+  scheduleAutosave();
+  try { resetCameraView(); } catch (e) {}
+  hideImportProgress();
+  const extraInfo = (missingParts ? '，' + missingParts + ' 块因零件加载失败跳过' : '') + (anyTruncated ? '（已达 4000 块上限截断）' : '');
+  toast('已导入 ' + newBricks.length + ' 块积木（来自 ' + fileArr.map(f => f.name).join('、') + '）' + extraInfo + '，可撤销', 'success', 4500);
+  return { added: newBricks.length, steps: curStep };
+}
+
+$('menuImportLdr').addEventListener('click', () => {
+  closeSaveMenuSafe();
+  $('ldrFileInput').value = '';
+  $('ldrFileInput').click();
+});
+$('ldrFileInput').addEventListener('change', async (e) => {
+  const files = e.target.files;
+  if (files && files.length) { try { await importLdrTextFiles(files); } catch (err) { console.error(err); } }
+});
+
+// Drag & drop .ldr/.mpd files anywhere on canvas
+window.addEventListener('dragover', (e) => {
+  if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) e.preventDefault();
+});
+window.addEventListener('drop', async (e) => {
+  const files = Array.from((e.dataTransfer && e.dataTransfer.files) || []).filter(f => /\.(ldr|mpd)$/i.test(f.name));
+  if (files.length) {
+    e.preventDefault();
+    try { await importLdrTextFiles(files); } catch (err) { console.error(err); }
+  }
+});
+
+// --- Share Link ---
+async function compressTextToUrlSafe(str) {
+  const cs = new CompressionStream('deflate-raw');
+  const w = cs.writable.getWriter();
+  w.write(new TextEncoder().encode(str));
+  w.close();
+  const buf = await new Response(cs.readable).arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+async function decompressUrlSafeToText(b64u) {
+  let b64 = String(b64u).replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const ds = new DecompressionStream('deflate-raw');
+  const stream = new Blob([bytes]).stream().pipeThrough(ds);
+  return await new Response(stream).text();
+}
+
+async function buildShareUrl() {
+  const data = serializeModelData();
+  delete data.savedAt;
+  const json = JSON.stringify(data);
+  const encoded = await compressTextToUrlSafe(json);
+  const base = location.href.split('#')[0];
+  const url = base + '#s=' + encoded;
+  return { url, encodedLen: encoded.length, jsonBytes: json.length };
+}
+
+async function openShareLinkModal() {
+  closeSaveMenuSafe();
+  $('shareModalOverlay').classList.add('open');
+  $('shareLinkInput').value = '正在生成分享链接…';
+  $('shareModalDesc').textContent = '正在压缩当前模型数据…';
+  try {
+    const { url, encodedLen } = await buildShareUrl();
+    $('shareLinkInput').value = url;
+    if (encodedLen > 50000) {
+      $('shareModalDesc').innerHTML = '当前作品较复杂，生成的链接有 <b>' + Math.round(encodedLen / 1024) + ' KB</b>（部分聊天软件可能截断超长网址）。建议同时导出 JSON 文件备份：';
+    } else {
+      $('shareModalDesc').innerHTML = '分享链接已生成（压缩后约 <b>' + Math.max(1, Math.round(encodedLen * 0.75 / 1024)) + ' KB</b>）。朋友打开链接即可在浏览器里看到你的作品：';
+    }
+    return url;
+  } catch (err) {
+    $('shareModalDesc').textContent = '生成失败：' + err.message + '（当前浏览器可能不支持 CompressionStream，可改用导出 JSON）';
+    return '';
+  }
+}
+
+async function copyTextToClipboard(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) {}
+  const inp = $('shareLinkInput');
+  if (inp) { inp.focus(); inp.select(); }
+  try { return document.execCommand('copy'); } catch (e) { return false; }
+}
+
+$('menuShareLink').addEventListener('click', openShareLinkModal);
+$('btnCloseShareModal').addEventListener('click', () => $('shareModalOverlay').classList.remove('open'));
+$('shareModalOverlay').addEventListener('click', (e) => { if (e.target === $('shareModalOverlay')) $('shareModalOverlay').classList.remove('open'); });
+$('btnCopyShareLink').addEventListener('click', async () => {
+  const ok = await copyTextToClipboard($('shareLinkInput').value);
+  toast(ok ? '分享链接已复制到剪贴板，直接粘贴发给朋友吧！' : '自动复制失败，请手动选中网址复制', ok ? 'success' : '', 3500);
+});
+
+let preShareBackupData = null;
+async function enterSharePreview(data) {
+  if (!data || !Array.isArray(data.bricks)) throw new Error('分享链接中的模型数据无效');
+  if (!state.sharePreview) preShareBackupData = serializeModelData();
+  state.sharePreview = true; // set BEFORE restoreModelData so scheduleAutosave skips localStorage
+  try {
+    await restoreModelData(data);
+  } finally {
+    state.sharePreview = true;
+  }
+  state.modelName = data.name || '好友分享的模型';
+  syncSceneMeshes();
+  try { resetCameraView(); } catch (e) {}
+  $('sharePreviewBanner').classList.add('show');
+  toast('已载入分享的模型预览（你的本地自动存档未被覆盖）', 'success', 3500);
+}
+
+async function checkIncomingShareLink() {
+  const m = (location.hash || '').match(/(?:^#|&)s=([A-Za-z0-9\-_]+)/);
+  if (!m) return false;
+  try {
+    const json = await decompressUrlSafeToText(m[1]);
+    const data = JSON.parse(json);
+    await enterSharePreview(data);
+    return true;
+  } catch (err) {
+    console.error('Failed to open shared model link', err);
+    toast('分享链接解析失败：' + err.message + '（链接可能不完整或被截断）', 'error', 5000);
+    return false;
+  }
+}
+window.addEventListener('hashchange', () => { checkIncomingShareLink(); });
+
+$('btnShareKeep').addEventListener('click', () => {
+  state.sharePreview = false;
+  preShareBackupData = null;
+  $('sharePreviewBanner').classList.remove('show');
+  history.replaceState(null, '', location.pathname + location.search);
+  scheduleAutosave();
+  toast('已保存为你的作品，并开启自动保存到本机', 'success');
+});
+$('btnShareDownloadJson').addEventListener('click', () => { exportJson(); });
+$('btnShareExit').addEventListener('click', async () => {
+  state.sharePreview = false;
+  $('sharePreviewBanner').classList.remove('show');
+  const backup = preShareBackupData;
+  preShareBackupData = null;
+  history.replaceState(null, '', location.pathname + location.search);
+  if (backup) {
+    state.sharePreview = true;
+    try { await restoreModelData(backup); } finally { state.sharePreview = false; }
+  }
+  toast('已退出分享预览，恢复了你之前的模型');
+});
+
+// --- CSV Bill of Materials / Shopping List ---
+function buildBomCsv() {
+  const groups = new Map();
+  for (const b of state.bricks) {
+    const p = PARTS.get(b.partKey);
+    if (!p) continue;
+    const id = String(p.id || p.partNum || b.partKey.replace(/^b:/, '').replace(/^o:/, '')).replace(/\.dat$/i, '');
+    const colorHex = hexUpper(b.color || '#C91A09');
+    const pal = PALETTE.find(x => hexUpper(x.hex) === colorHex);
+    const colorName = pal ? pal.zh : ('自定义色 ' + colorHex);
+    const key = id + '|' + colorHex;
+    if (!groups.has(key)) groups.set(key, { id, zh: p.zh || '', en: p.en || '', colorName, colorHex, code: colorCodeForHex(colorHex), qty: 0 });
+    groups.get(key).qty++;
+  }
+  const rows = [...groups.values()].sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }) || a.colorName.localeCompare(b.colorName));
+  const esc = (s) => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const out = [
+    'BrickLab 零件采购清单,' + esc('作品名称：' + (state.modelName || '未命名模型') + '　生成时间：' + new Date().toLocaleString('zh-CN')),
+    '零件总数量,' + state.bricks.length + ',零件种类与颜色组合数,' + rows.length,
+    '',
+    '序号,零件编号 (Design ID),中文名称,英文名称,颜色,色码 (Hex),LDraw 色号,数量,BrickLink 购买查询链接'
+  ];
+  rows.forEach((r, i) => {
+    const link = 'https://www.bricklink.com/v2/catalog/catalogitem.page?P=' + encodeURIComponent(r.id);
+    out.push([i + 1, esc(r.id), esc(r.zh), esc(r.en), esc(r.colorName), esc(r.colorHex), r.code, r.qty, esc(link)].join(','));
+  });
+  return out.join('\r\n');
+}
+
+function exportBomCsvFile() {
+  closeSaveMenuSafe();
+  if (!state.bricks.length) { toast('当前模型还是空的，先搭几块积木再导出采购清单吧'); return; }
+  const csv = buildBomCsv();
+  downloadFile((state.modelName || 'BrickLab模型').replace(/[\\/:*?"<>|]/g, '_') + '_零件采购清单.csv', '﻿' + csv, 'text/csv;charset=utf-8');
+  toast('已导出零件采购清单 CSV（可直接用 Excel 打开，含 BrickLink 购买链接）', 'success', 3500);
+}
+$('menuExportCsv').addEventListener('click', exportBomCsvFile);
+
+// --- Step-by-step Instruction Generator ---
+let lastInstructionPagesHtml = '';
+let lastInstructionCssText = '';
+
+function getInstructionCssText() {
+  const styleEl = Array.from(document.querySelectorAll('style')).find(s => s.textContent.includes('.inst-page {'));
+  return styleEl ? styleEl.textContent : '';
+}
+
+function mixColorWithWhite(hex, ratio) {
+  const c = new THREE.Color(hex || '#C91A09');
+  const w = new THREE.Color('#ffffff');
+  c.lerp(w, ratio);
+  return '#' + c.getHexString();
+}
+
+async function generateInstructions() {
+  closeSaveMenuSafe();
+  if (!state.bricks.length) { toast('模型里还没有积木，先搭几块再生成说明书吧'); return; }
+  if (state.stepMode) { state.stepMode = false; try { updateStepUI(); } catch (e) {} }
+
+  // Stop any replay that might hide meshes
+  try { stopStepPlayback && stopStepPlayback(); } catch (e) {}
+
+  // Order bricks into steps
+  const allB = state.bricks.slice();
+  const byStep = new Map();
+  for (let i = 0; i < allB.length; i++) {
+    const s = allB[i].step || 1;
+    if (!byStep.has(s)) byStep.set(s, []);
+    byStep.get(s).push(allB[i]);
+  }
+  let groups = [];
+  const sortedStepKeys = [...byStep.keys()].sort((a, b) => a - b);
+  const avgPerGroup = allB.length / Math.max(1, sortedStepKeys.length);
+  if (sortedStepKeys.length >= 2 && sortedStepKeys.length <= 120 && avgPerGroup <= 9) {
+    groups = sortedStepKeys.map(k => byStep.get(k));
+  } else {
+    // Group by vertical height layers (2 plates per course), preserving bottom-up order
+    const byLayer = new Map();
+    for (const b of allB) {
+      const wp = brickWorldPos(b);
+      const layer = Math.round(wp.y / (PLATE_H * 2));
+      if (!byLayer.has(layer)) byLayer.set(layer, []);
+      byLayer.get(layer).push(b);
+    }
+    const layers = [...byLayer.keys()].sort((a, b) => a - b);
+    for (const lk of layers) {
+      const arr = byLayer.get(lk);
+      for (let i = 0; i < arr.length; i += 6) groups.push(arr.slice(i, i + 6));
+    }
+  }
+  // Merge tiny/overflow groups so total pages stay reasonable (<= 100)
+  while (groups.length > 100) {
+    const next = [];
+    for (let i = 0; i < groups.length; i += 2) next.push((groups[i] || []).concat(groups[i + 1] || []));
+    groups = next;
+  }
+
+  $('instructionModalOverlay').classList.add('open');
+  const bodyEl = $('instructionModalBody');
+  bodyEl.innerHTML = '<div id="instGenStatus" style="text-align:center;padding:40px;font-weight:600;color:#1e293b">正在准备渲染分步模型图…</div>' +
+    '<div style="max-width:420px;margin:0 auto;height:8px;background:#e2e8f0;border-radius:5px;overflow:hidden"><div id="instGenBar" style="height:100%;width:2%;background:#c91a09"></div></div>';
+
+  const W = 960, H = 640;
+  const offRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  offRenderer.setPixelRatio(1);
+  offRenderer.setSize(W, H, false);
+  offRenderer.shadowMap.enabled = true;
+  offRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if (renderer.outputColorSpace) offRenderer.outputColorSpace = renderer.outputColorSpace;
+
+  const offScene = new THREE.Scene();
+  offScene.background = new THREE.Color('#f4f7fb');
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xb6c2d4, 1.25);
+  offScene.add(hemi);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 2.1);
+  dirLight.position.set(30, 48, 32);
+  dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(2048, 2048);
+  offScene.add(dirLight);
+  offScene.add(dirLight.target);
+
+  // Compute overall bounds of full model
+  let fullBox = new THREE.Box3();
+  for (const b of allB) {
+    const bb = getPartWorldBox(b);
+    if (bb) fullBox.union(bb);
+  }
+  if (fullBox.isEmpty()) fullBox.set(new THREE.Vector3(-4, 0, -4), new THREE.Vector3(4, 4, 4));
+  const centerAll = fullBox.getCenter(new THREE.Vector3());
+  const sphere = fullBox.getBoundingSphere(new THREE.Sphere());
+  const R = Math.max(2.5, sphere.radius);
+
+  // Adjust shadow camera extent
+  const sc = dirLight.shadow.camera;
+  sc.left = -R * 1.8; sc.right = R * 1.8; sc.top = R * 1.8; sc.bottom = -R * 1.8;
+  sc.near = 1; sc.far = R * 14 + 100;
+  dirLight.position.set(centerAll.x + R * 1.6, centerAll.y + R * 3.2, centerAll.z + R * 2.0);
+  dirLight.target.position.copy(centerAll);
+  sc.updateProjectionMatrix();
+
+  // Subtle ground shadow catcher
+  const groundY = fullBox.min.y - 0.02;
+  const groundGeo = new THREE.PlaneGeometry(R * 12, R * 12);
+  groundGeo.rotateX(-Math.PI / 2);
+  const groundMat = new THREE.ShadowMaterial({ opacity: 0.14 });
+  const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+  groundMesh.position.set(centerAll.x, groundY, centerAll.z);
+  groundMesh.receiveShadow = true;
+  offScene.add(groundMesh);
+
+  const cam = new THREE.PerspectiveCamera(32, W / H, 0.3, R * 30 + 400);
+  const camDir = new THREE.Vector3(1.15, 0.95, 1.35).normalize();
+  const camDist = R * 3.3 + 4;
+  cam.position.copy(centerAll).addScaledVector(camDir, camDist);
+  cam.lookAt(centerAll);
+  cam.updateProjectionMatrix();
+
+  // Build mesh pool once (shared geometry with main scene, never dispose shared geometry!)
+  const bricksGroup = new THREE.Group();
+  offScene.add(bricksGroup);
+  const metaArr = allB.map((b, idx) => {
+    const p = PARTS.get(b.partKey);
+    if (!p || !p.geometry) return null;
+    const matFull = new THREE.MeshLambertMaterial({ color: b.color, transparent: !!p.transparent, opacity: p.transparent ? 0.72 : 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const matFade = new THREE.MeshLambertMaterial({ color: mixColorWithWhite(b.color, 0.68), transparent: !!p.transparent, opacity: p.transparent ? 0.45 : 1 });
+    const mesh = new THREE.Mesh(p.geometry, matFade);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    if (b.m4) new THREE.Matrix4().fromArray(b.m4).decompose(mesh.position, mesh.quaternion, mesh.scale);
+    else { const wp = brickWorldPos(b); mesh.position.set(wp.x, wp.y, wp.z); mesh.rotation.y = b.rot * Math.PI / 2; }
+    // Outline for new pieces highlight
+    let outline = null;
+    try {
+      const eg = getPartEdgeGeo(p);
+      outline = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0xe0311b }));
+      outline.raycast = () => {};
+      mesh.add(outline);
+    } catch (e) {}
+    mesh.visible = false;
+    bricksGroup.add(mesh);
+    return { b, mesh, matFull, matFade, outline, included: false, origIdx: idx };
+  }).filter(Boolean);
+
+  const pages = [];
+  let placedSoFar = 0;
+  const titleName = (state.modelName || '我的积木作品').replace(/[&<>"]/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[s]));
+  const totalSteps = groups.length;
+
+  try {
+    for (let s = 0; s < totalSteps; s++) {
+      const stepBricks = groups[s];
+      const newSet = new Set(stepBricks.map(b => b.uid));
+      for (const m of metaArr) {
+        if (newSet.has(m.b.uid)) m.included = true;
+        m.mesh.visible = m.included;
+        m.mesh.material = newSet.has(m.b.uid) ? m.matFull : m.matFade;
+        if (m.outline) m.outline.visible = newSet.has(m.b.uid);
+      }
+      placedSoFar += stepBricks.length;
+      offRenderer.render(offScene, cam);
+      const imgUrl = offRenderer.domElement.toDataURL('image/jpeg', 0.9);
+
+      // Aggregate part callouts for this step
+      const agg = new Map();
+      for (const b of stepBricks) {
+        const k = b.partKey + '|' + b.color;
+        if (!agg.has(k)) agg.set(k, { b, count: 0 });
+        agg.get(k).count++;
+      }
+      const chipsHtml = [...agg.values()].slice(0, 24).map(item => {
+        const p = PARTS.get(item.b.partKey);
+        const pid = (p && (p.id || p.partNum)) || item.b.partKey.replace(/^b:/, '').replace(/^o:/, '');
+        const pname = (p && (p.zh || p.en)) || pid;
+        const pal = PALETTE.find(x => hexUpper(x.hex) === hexUpper(item.b.color));
+        const cname = pal ? pal.zh : item.b.color;
+        let thumbUrl = '';
+        try { thumbUrl = getThumb(item.b.partKey, item.b.color, false) || ''; } catch (e) {}
+        return '<div class="inst-chip">' +
+          (thumbUrl ? '<img src="' + thumbUrl + '" alt="">' : '') +
+          '<div><div class="pname" title="' + pname + '">' + pname + '</div>' +
+          '<div class="cname"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + item.b.color + ';border:1px solid rgba(0,0,0,.2)"></span>' + cname + '</div>' +
+          '<div class="pnum">编号 ' + pid + '</div></div>' +
+          '<div class="qty">×' + item.count + '</div></div>';
+      }).join('');
+
+      pages.push(
+        '<section class="inst-page">' +
+          '<div class="inst-header"><div><div class="inst-brand">BRICKLAB · 3D 积木工坊</div><div class="inst-title">' + titleName + '</div></div>' +
+          '<div class="inst-step-badge">第 ' + (s + 1) + ' / ' + totalSteps + ' 步</div></div>' +
+          '<div class="inst-progress"><div style="width:' + ((s + 1) / totalSteps * 100).toFixed(1) + '%"></div></div>' +
+          '<div class="inst-callouts">' + chipsHtml + '</div>' +
+          '<img class="inst-img" src="' + imgUrl + '" alt="第 ' + (s + 1) + ' 步">' +
+          '<div class="inst-footer"><span>本步新增 ' + stepBricks.length + ' 个零件 · 累计 ' + placedSoFar + ' / ' + allB.length + '</span><span>第 ' + (s + 1) + ' 页 / 共 ' + totalSteps + ' 页</span></div>' +
+        '</section>'
+      );
+
+      if (s % 3 === 0 || s === totalSteps - 1) {
+        const st = $('instGenStatus'), bar = $('instGenBar');
+        if (st) st.textContent = '正在生成分步说明书：第 ' + (s + 1) + ' / ' + totalSteps + ' 步…';
+        if (bar) bar.style.width = Math.round((s + 1) / totalSteps * 100) + '%';
+        await new Promise(r => setTimeout(r, 0));
+      }
+    }
+  } finally {
+    // Free offscreen renderer & materials; NEVER dispose shared p.geometry or edgeGeo
+    for (const m of metaArr) {
+      try { m.matFull.dispose(); m.matFade.dispose(); if (m.outline) m.outline.material.dispose(); } catch (e) {}
+    }
+    groundGeo.dispose(); groundMat.dispose();
+    offRenderer.dispose();
+    offRenderer.domElement.remove();
+  }
+
+  lastInstructionPagesHtml = pages.join('\n');
+  lastInstructionCssText = getInstructionCssText();
+  bodyEl.innerHTML = lastInstructionPagesHtml;
+  return { steps: totalSteps, html: lastInstructionPagesHtml, pageBytes: lastInstructionPagesHtml.length };
+}
+
+async function openInstructionsModal() {
+  try {
+    await generateInstructions();
+  } catch (err) {
+    console.error(err);
+    $('instructionModalBody').innerHTML = '<div style="padding:30px;color:#c91a09">生成说明书失败：' + err.message + '</div>';
+  }
+}
+
+$('menuInstructionPdf').addEventListener('click', openInstructionsModal);
+$('btnInstructionQuick').addEventListener('click', openInstructionsModal);
+$('btnCloseInstructionModal').addEventListener('click', () => $('instructionModalOverlay').classList.remove('open'));
+$('instructionModalOverlay').addEventListener('click', (e) => { if (e.target === $('instructionModalOverlay')) $('instructionModalOverlay').classList.remove('open'); });
+
+function printInstructionPages() {
+  if (!lastInstructionPagesHtml) { toast('请先生成说明书'); return; }
+  const pr = $('printRoot');
+  pr.innerHTML = lastInstructionPagesHtml;
+  document.body.classList.add('printing');
+  const cleanup = () => {
+    document.body.classList.remove('printing');
+    pr.innerHTML = '';
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  setTimeout(() => { window.print(); }, 120);
+}
+$('btnInstructionPrint').addEventListener('click', printInstructionPages);
+
+$('btnInstructionDownloadHtml').addEventListener('click', () => {
+  if (!lastInstructionPagesHtml) { toast('请先生成说明书'); return; }
+  const doc = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + (state.modelName || '作品') + ' - 分步拼搭说明书</title>' +
+    '<style>body{margin:0;padding:24px;background:#eef1f6;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}</style>' +
+    '<style>' + lastInstructionCssText + '</style>' +
+    '<style>@media print { @page { size: A4 landscape; margin: 8mm; } html, body { height: auto !important; overflow: visible !important; } .no-print { display: none !important; } body { background: #fff !important; padding: 0 !important; margin: 0 !important; } .inst-page { width: 100% !important; margin: 0 !important; box-shadow: none !important; border: none !important; padding: 2mm 3mm !important; break-after: page; page-break-after: always; break-inside: avoid; page-break-inside: avoid; } .inst-page:last-child { break-after: auto; page-break-after: auto; } .inst-header { padding-bottom: 1.5mm !important; } .inst-callouts { max-height: 28mm !important; overflow: hidden !important; margin: 2mm 0 !important; } .inst-img { max-height: 108mm !important; width: auto !important; max-width: 100% !important; margin: 0 auto; object-fit: contain; display: block; } .inst-footer { margin-top: 2mm !important; } }</style>' +
+    '</head><body><div class="no-print" style="max-width:960px;margin:0 auto 18px;padding:14px 18px;background:#fff;border-radius:10px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.06)">' +
+    '<div style="font-size:13px;color:#334155">提示：使用浏览器 Ctrl+P 可将本说明书打印或另存为 PDF。</div>' +
+    '<button onclick="window.print()" style="padding:9px 18px;background:#c91a09;color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer">打印 / 另存为 PDF</button></div>' +
+    lastInstructionPagesHtml + '</body></html>';
+  downloadFile((state.modelName || 'BrickLab模型').replace(/[\\/:*?"<>|]/g, '_') + '_拼搭说明书.html', doc, 'text/html;charset=utf-8');
+  toast('已下载独立说明书网页，双击即可打开或打印为 PDF', 'success');
+});
+
+Object.assign(window.BRICKLAB_API, {
+  importLdrTextFiles, parseLDrawToInstances, buildShareUrl, openShareLinkModal, checkIncomingShareLink,
+  enterSharePreview, buildBomCsv, exportBomCsvFile, generateInstructions, openInstructionsModal, printInstructionPages,
+  restoreModelData
+});
+Object.defineProperty(window.BRICKLAB_API, 'lastPagesHtml', { get: () => lastInstructionPagesHtml });
+
 </script>
 </body>
 </html>
