@@ -77,7 +77,10 @@
   .panel-toggle-btn.right { right: 6px; }
   .panel { background: var(--panel); display: flex; flex-direction: column; min-height: 0; z-index: 10; }
   .panel-left { border-right: 1px solid var(--border); }
-  .panel-right { border-left: 1px solid var(--border); overflow-y: auto; padding: 9px 9px; display: block; }
+  .panel-right { border-left: 1px solid var(--border); overflow-y: auto; padding: 9px 9px; display: block; scrollbar-gutter: stable; }
+  .part-scroll { scrollbar-gutter: stable; }
+  .part-scroll::-webkit-scrollbar, .panel-right::-webkit-scrollbar { width: 6px; }
+  .part-scroll::-webkit-scrollbar-thumb, .panel-right::-webkit-scrollbar-thumb { background: #cfd6e2; border-radius: 4px; }
   .panel-section { padding: 9px 9px 8px; border-bottom: 1px solid var(--border); }
   .source-tabs { display: flex; gap: 3px; background: var(--soft); border-radius: 9px; padding: 3px; margin-bottom: 10px; }
   .source-tab { flex: 1; border: none; background: transparent; border-radius: 7px; padding: 6px 3px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
@@ -97,11 +100,17 @@
   .part-card:hover { border-color: #b8c7dc; box-shadow: 0 4px 12px rgba(20,40,80,0.08); transform: translateY(-1px); }
   .part-card.active { border-color: var(--red); box-shadow: 0 0 0 2px rgba(227,0,11,0.13); background: #fffafa; }
   .part-card.active::after { content: ''; position: absolute; top: 0; right: 0; border-style: solid; border-width: 0 20px 20px 0; border-color: transparent var(--red) transparent transparent; }
-  .part-thumb-box { height: 56px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f4f8 85%); border-radius: 7px; margin-bottom: 5px; }
+  .part-thumb-box { height: 46px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f1f4f8 85%); border-radius: 7px; margin-bottom: 4px; }
   .part-thumb-box img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
-  .thumb-placeholder { width: 28px; height: 28px; border-radius: 6px; background: #e6ebf2; display: flex; align-items: center; justify-content: center; color: #9aa6b8; }
-  .part-card-name { font-size: 10.5px; font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 25px; }
-  .part-card-meta { font-size: 9.5px; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .thumb-placeholder { width: 26px; height: 26px; border-radius: 6px; background: #e6ebf2; display: flex; align-items: center; justify-content: center; color: #9aa6b8; }
+  .part-card-name { font-size: 10.5px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .part-card-meta { display: none; }
+  .left-adv { border-top: 0; font-size: 11px; color: var(--muted); }
+  .left-adv summary { cursor: pointer; list-style: none; padding: 6px 8px; background: #fff; border: 1px dashed #d4dbe7; border-radius: 8px; text-align: center; font-weight: 600; color: #566175; }
+  .left-adv summary::-webkit-details-marker { display: none; }
+  .left-adv[open] summary { margin-bottom: 7px; background: var(--soft); }
+  .left-adv-body { display: flex; flex-direction: column; gap: 6px; }
+  #leftCatChips { max-height: 50px; overflow-y: auto; }
   .part-loading-mask { position: absolute; inset: 0; background: rgba(255,255,255,0.85); display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--blue); font-weight: 600; z-index: 3; }
   .spinner { width: 16px; height: 16px; border: 2px solid #d6e4f3; border-top-color: var(--blue); border-radius: 50%; animation: spin .8s linear infinite; margin-right: 5px; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -114,7 +123,26 @@
   /* Viewport */
   .viewport-wrap { position: relative; overflow: hidden; background: radial-gradient(circle at 50% 36%, #f7f9fc 0%, #e8edf4 68%, #dfe6ef 100%); }
   #glCanvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
-  .float-card { background: rgba(255,255,255,0.93); backdrop-filter: blur(8px); border: 1px solid rgba(220,226,236,0.9); border-radius: 12px; box-shadow: 0 6px 22px rgba(28,40,65,0.09); }
+  .float-card { background: #ffffff; border: 1px solid rgba(214,222,233,0.95); border-radius: 12px; box-shadow: 0 4px 16px rgba(28,40,65,0.08); }
+  .func-hub { position: absolute; top: 12px; left: 12px; z-index: 8; width: min(650px, calc(100% - 24px)); overflow: hidden; }
+  .hub-head { display: flex; align-items: center; gap: 5px; padding: 5px 8px; background: #f7f9fc; border-bottom: 1px solid #edf0f5; }
+  .func-hub.hub-collapsed .hub-head { border-bottom-color: transparent; }
+  .hub-title { font-size: 12px; font-weight: 700; color: #2f3a4b; display: flex; align-items: center; gap: 4px; margin-right: 2px; white-space: nowrap; }
+  .hub-head .tool-btn { padding: 4px 8px; font-size: 11.5px; }
+  .hub-collapse-btn { margin-left: auto; border: 1px solid #d8e0ec; background: #fff; color: #445062; border-radius: 7px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+  .hub-collapse-btn:hover { background: #eef4ff; border-color: #9ec5fe; color: #1864ab; }
+  .hub-body { padding: 7px 9px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .func-hub.hub-collapsed .hub-body { display: none; }
+  .hub-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .hub-lbl { font-size: 10.5px; font-weight: 700; color: #7a8596; width: 30px; flex-shrink: 0; }
+  .hub-row .tool-btn, .hub-head .tool-btn { white-space: nowrap; flex-shrink: 0; }
+  .hub-row .tool-btn.btn-icon { width: auto; min-width: 0; height: auto; padding: 4px 8px; }
+  .hub-row .tool-btn { padding: 4px 8px; font-size: 11.5px; gap: 3px; border: 1px solid #e5eaf2; background: #fff; }
+  .hub-row .tool-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+  .hub-row #btnTechSnap.tech-on { background: #0b7285; color: #fff; border-color: #0b7285; }
+  .hub-row .mini-btn { padding: 4px 7px; font-size: 11px; }
+  .hub-tip { font-size: 10px; color: #8a94a4; margin-left: auto; }
+  #welcomeTip { top: 160px; right: auto; left: 50%; transform: translateX(-50%); max-width: min(430px, calc(100% - 24px)); font-size: 11.5px; padding: 8px 11px; }
   .tool-dock { position: absolute; top: 14px; left: 14px; padding: 6px; display: flex; align-items: center; gap: 4px; z-index: 5; flex-wrap: wrap; max-width: calc(100% - 190px); }
   .tool-btn { border: none; background: transparent; padding: 7px 11px; border-radius: 8px; font-weight: 600; color: #4b5565; display: flex; align-items: center; gap: 5px; }
   .tool-btn:hover { background: #f0f3f8; }
@@ -129,22 +157,32 @@
   .base-color-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.2); cursor: pointer; padding: 0; }
   .base-color-dot.active { box-shadow: 0 0 0 2px var(--red); }
 
-  .step-panel { position: absolute; bottom: 50px; left: 50%; transform: translateX(-50%); width: min(580px, calc(100% - 32px)); padding: 12px 16px; z-index: 6; display: none; }
+  .step-panel { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); width: min(620px, calc(100% - 32px)); padding: 10px 14px; z-index: 6; display: none; }
   .step-panel.open { display: block; }
-  .step-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .step-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 8px; }
   .step-title { font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 7px; }
   .step-badge { background: #fff6d6; color: #8a6400; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; }
-  .step-detail { font-size: 12px; color: var(--muted); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .step-controls { display: flex; align-items: center; gap: 7px; margin-top: 8px; flex-wrap: wrap; }
-  .step-slider { flex: 1; min-width: 90px; accent-color: var(--red); }
+  .step-detail { font-size: 11.5px; color: var(--muted); margin-top: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-controls { display: flex; align-items: center; gap: 7px; margin-top: 7px; flex-wrap: wrap; }
+  .step-slider { flex: 1; min-width: 90px; accent-color: var(--red); margin: 0; }
+  .step-legend { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; font-size: 10.5px; color: #566175; padding: 4px 0 2px; border-top: 1px dashed #edf0f5; }
+  .step-lg { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .step-lg i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; border: 1px solid rgba(0,0,0,0.15); }
+  .step-hi-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,0.25); cursor: pointer; padding: 0; }
+  .step-hi-dot.active { box-shadow: 0 0 0 2px #1c7ed6; }
 
-  .status-bar { position: absolute; left: 14px; bottom: 12px; padding: 6px 11px; font-size: 11.5px; color: #4c5565; display: flex; align-items: center; gap: 12px; z-index: 4; max-width: calc(100% - 340px); }
+  .status-bar { position: absolute; left: 14px; bottom: 10px; padding: 5px 10px; font-size: 11px; color: #4c5565; display: flex; align-items: center; gap: 10px; z-index: 4; max-width: min(360px, calc(100% - 28px)); white-space: nowrap; overflow: hidden; }
   .status-bar b { color: var(--text); }
-  .shortcut-hint { position: absolute; right: 14px; bottom: 12px; padding: 6px 10px; font-size: 11px; color: var(--muted); z-index: 4; }
+  .shortcut-hint { display: none !important; }
+  .auto-color-btn { width: 100%; justify-content: center; margin-bottom: 8px; font-weight: 700; border-color: #20c997; color: #0b7285; background: #e6fcf5; }
+  .auto-color-btn.active { background: #0ca678; border-color: #0ca678; color: #fff; }
+  .color-recolor-row { display: flex; gap: 6px; margin-top: 8px; }
+  .color-recolor-row .btn { flex: 1; padding: 5px 4px; font-size: 11px; }
   kbd { background: #eef1f6; border: 1px solid #d9dfe9; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-family: inherit; font-size: 10.5px; color: #374151; }
 
   .prop-card { background: var(--soft); border: 1px solid var(--border); border-radius: 9px; padding: 8px; margin-bottom: 8px; }
   .prop-head { font-size: 12px; font-weight: 700; color: #475166; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
+  .prop-head > span:first-child { white-space: nowrap; }
   .prop-part-main { display: flex; gap: 7px; align-items: center; }
   .prop-thumb { width: 58px; height: 52px; border-radius: 9px; background: radial-gradient(circle, #fff, #e8edf4); display: flex; align-items: center; justify-content: center; flex-shrink: 0; border: 1px solid var(--border); }
   .prop-thumb img { max-width: 100%; max-height: 100%; }
@@ -212,7 +250,7 @@
   .tips-box b { color: #344054; }
 
   /* Modals & toasts */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(22, 30, 45, 0.45); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(22, 30, 45, 0.45); display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px; }
   .modal-overlay.open { display: flex; }
   .modal { background: #fff; border-radius: 18px; box-shadow: 0 24px 70px rgba(0,0,0,0.25); width: min(860px, 96vw); max-height: 92vh; overflow: hidden; display: flex; flex-direction: column; }
   .modal.modal-sm { width: min(480px, 94vw); }
@@ -232,15 +270,16 @@
   .spec-item b { font-size: 13px; display: block; margin-top: 2px; }
   .detail-desc { font-size: 12.5px; color: #4b5565; line-height: 1.7; background: #fbfcfe; border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }
 
-  .toast-wrap { position: fixed; top: 74px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
-  .toast { background: rgba(28, 34, 48, 0.93); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 12.5px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 8px; animation: toastIn .2s ease-out; max-width: min(560px, 90vw); }
+  .toast-wrap { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; flex-direction: column; gap: 5px; align-items: center; pointer-events: none; width: max-content; max-width: calc(100% - 32px); }
+  .toast { background: rgba(28, 34, 48, 0.93); color: #fff; padding: 7px 12px; border-radius: 9px; font-size: 11.5px; box-shadow: 0 6px 16px rgba(0,0,0,0.18); display: flex; align-items: center; gap: 8px; animation: toastIn .2s ease-out; max-width: 100%; }
   .toast.success { background: rgba(22, 122, 66, 0.95); }
   .toast.error { background: rgba(196, 26, 26, 0.95); }
   @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
   .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .help-item { background: var(--soft); border-radius: 10px; padding: 11px 12px; font-size: 12.5px; line-height: 1.6; }
   .help-item b { display: block; margin-bottom: 3px; }
-  .welcome-tip { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); z-index: 8; padding: 9px 14px; font-size: 12px; display: none; align-items: center; gap: 10px; background: rgba(255,255,255,0.96); }
+  .welcome-tip { position: absolute; left: 50%; top: 74px; transform: translateX(-50%); z-index: 8; padding: 9px 14px; font-size: 12px; display: none; align-items: center; gap: 10px; background: #ffffff; pointer-events: none; }
+  .welcome-tip button { pointer-events: auto; }
   .welcome-tip.show { display: flex; }
 
   @media (max-width: 1240px) {
@@ -274,9 +313,11 @@
   .omr-actions { display: flex; gap: 6px; margin-top: 5px; }
   .omr-actions button { flex: 1; padding: 4px 4px; font-size: 10.5px; font-weight: 600; }
   .omr-sets-footer { margin-top: 0; font-size: 9.5px; color: #7a8494; line-height: 1.4; background: #f7f8fa; padding: 6px 9px; flex-shrink: 0; }
-  #leftCatChips { max-height: 86px; overflow-y: auto; }
+  #leftCatChips { max-height: 50px; overflow-y: auto; }
   .omr-sets-footer a { color: #3b5bdb; text-decoration: none; word-break: break-all; }
-  .kb-move-bar { position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 7px 12px; font-size: 11.5px; color: #2b3445; white-space: nowrap; z-index: 16; box-shadow: 0 6px 20px rgba(20,30,50,0.10); border: 1px solid rgba(214,220,232,0.9); }
+  .kb-move-bar { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); display: none; align-items: center; justify-content: center; gap: 8px; padding: 7px 12px; font-size: 11px; color: #2b3445; width: max-content; max-width: min(680px, calc(100% - 28px)); flex-wrap: wrap; z-index: 15; box-shadow: 0 4px 14px rgba(20,30,50,0.10); border: 1px solid #d6dce8; background: #ffffff; }
+  .kb-move-bar #kbMoveText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .kb-move-bar.show { display: flex; }
   .kb-move-bar kbd { background: #eef2f7; border: 1px solid #d5dce8; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-family: inherit; font-size: 10.5px; font-weight: 700; margin: 0 1px; }
   .btn-xs { padding: 4px 9px; font-size: 11px; font-weight: 600; border-radius: 6px; }
 </style>
@@ -427,12 +468,17 @@
           <div class="part-grid" id="leftPartGrid"></div>
           <div class="load-more-box" id="leftLoadMoreWrap" style="display:none"><button class="btn btn-sm" id="leftLoadMore">加载更多零件</button></div>
         </div>
-        <div class="left-footer" id="leftFooterParts">
-          <button class="btn btn-sm btn-blue" id="btnImportLeft" style="width:100%">⬆ 导入本地零件 (.dat)</button>
-          <div class="inline-input-row">
-            <input id="ldrawIdInput" class="search-input" placeholder="LDraw 编号，如 3030" />
-            <button class="btn btn-sm" id="btnLoadLdrawId">加载</button>
-          </div>
+        <div class="left-footer" id="leftFooterParts" style="padding:7px 8px;gap:0">
+          <details class="left-adv">
+            <summary>＋ 导入零件 / 按编号加载</summary>
+            <div class="left-adv-body">
+              <button class="btn btn-sm btn-blue" id="btnImportLeft" style="width:100%">⬆ 导入本地零件 (.dat)</button>
+              <div class="inline-input-row">
+                <input id="ldrawIdInput" class="search-input" placeholder="LDraw 编号，如 3030" />
+                <button class="btn btn-sm" id="btnLoadLdrawId">加载</button>
+              </div>
+            </div>
+          </details>
         </div>
         <div class="omr-pager" id="omrPager" style="display:none">
           <button class="btn btn-sm" id="omrPrev" type="button">‹ 上一页</button>
@@ -447,65 +493,79 @@
 
       <main class="viewport-wrap" id="viewportWrap">
         <canvas id="glCanvas"></canvas>
+        <div class="toast-wrap" id="toastWrap"></div>
         <button class="panel-toggle-btn left" id="btnToggleLeft" title="收起 / 展开左侧零件库（快捷键 [）">◀</button>
         <button class="panel-toggle-btn right" id="btnToggleRight" title="收起 / 展开右侧属性栏（快捷键 ]）">▶</button>
         <div class="float-card welcome-tip show" id="welcomeTip">
-          <span>💡 点击左侧零件后在底板上出现半透明预览，<b>左键点击即可放置</b>；按住拖拽可旋转视角。</span>
-          <button class="btn btn-sm" id="closeWelcome">开始搭建</button>
+          <span>💡 点击零件后在底板上左键放置；拖动画布可 360° 旋转视角。</span>
+          <button class="btn btn-sm" id="closeWelcome">知道了</button>
         </div>
 
-        <div class="float-card tool-dock">
-          <button class="tool-btn active" data-tool="place" title="快捷键 1">🧱 放置</button>
-          <button class="tool-btn" data-tool="select" title="快捷键 2">➤ 选择/移动</button>
-          <button class="tool-btn" data-tool="erase" title="快捷键 3（按住拖动可连续拆除）">⌫ 拆除</button>
-          <div class="tool-sep"></div>
-          <button class="tool-btn" id="btnRotate" title="旋转 90°（快捷键 R）">↻ 旋转 <kbd>R</kbd></button>
-          <button class="tool-btn tech-on" id="btnTechSnap" title="自动对齐销孔/十字轴轴线，齿轮按真实节圆中心距啮合对齿">⚙ 科技吸附</button>
-          <button class="tool-btn btn-icon" id="btnUndo" title="撤销 (Ctrl+Z)" style="width:auto;padding:7px 9px">↶</button>
-          <button class="tool-btn" id="btnRedo" title="重做 (Ctrl+Y)">↷</button>
-          <div class="tool-sep"></div>
-          <button class="tool-btn" id="btnClear" title="清空底板（可撤销）">🗑 清空</button>
-        </div>
-
-        <div class="float-card view-dock">
-          <div class="view-row">
-            <button class="mini-btn" data-cam="iso">等轴</button>
-            <button class="mini-btn" data-cam="top">俯视</button>
-            <button class="mini-btn" data-cam="front">正视</button>
-            <button class="mini-btn" id="btnZoomIn">＋</button>
-            <button class="mini-btn" id="btnZoomOut">－</button>
-            <button class="mini-btn" id="btnToggleLeftTop" title="收起或展开左侧零件栏">左栏</button>
-            <button class="mini-btn" id="btnToggleRightTop" title="收起或展开右侧属性栏">右栏</button>
+        <div class="float-card func-hub" id="funcHub">
+          <div class="hub-head">
+            <span class="hub-title">🧰 功能组件</span>
+            <button class="tool-btn active" data-tool="place" title="快捷键 1">🧱 放置</button>
+            <button class="tool-btn" data-tool="select" title="快捷键 2">➤ 选择</button>
+            <button class="tool-btn" data-tool="erase" title="快捷键 3">⌫ 拆除</button>
+            <button class="hub-collapse-btn" id="btnHubCollapse" title="一键收起或展开全部功能组件">收起 ▾</button>
           </div>
-          <div class="view-row" style="justify-content:flex-end;flex-wrap:wrap;max-width:260px">
-            <select id="baseSizeSelect" class="mini-btn" style="padding:4px 5px;outline:none" title="选择无限底板、限定尺寸或无底板模式">
-              <option value="infinite">底板：无限大</option>
-              <option value="none">底板：无（齿轮/机械）</option>
-              <option value="16">底板：16×16</option>
-              <option value="24">底板：24×24</option>
-              <option value="32">底板：32×32</option>
-              <option value="48">底板：48×48</option>
-              <option value="64">底板：64×64</option>
-              <option value="96">底板：96×96</option>
-              <option value="custom">自定义边长…</option>
-            </select>
-            <span id="baseCustomWrap" style="display:none;align-items:center;gap:3px">
-              <input type="number" id="baseCustomInput" min="4" max="256" value="32" class="mini-btn" style="width:48px;padding:4px 3px" title="输入边长（4~256 凸点）" />
-              <button class="mini-btn" id="btnBaseCustomApply">设定</button>
-            </span>
-          </div>
-          <div class="view-row" title="切换底板颜色与网格线">
-            <button class="base-color-dot active" data-basecolor="#3A9D4E" style="background:#3A9D4E"></button>
-            <button class="base-color-dot" data-basecolor="#A0A5A9" style="background:#A0A5A9"></button>
-            <button class="base-color-dot" data-basecolor="#6C6E68" style="background:#6C6E68"></button>
-            <button class="base-color-dot" data-basecolor="#D8C39A" style="background:#D8C39A"></button>
-            <button class="mini-btn" id="btnGridToggle">网格线</button>
-          </div>
-          <div id="airLayerBar" class="view-row" style="display:none;justify-content:flex-end;align-items:center;gap:5px;font-size:11px;color:#4b5565">
-            <span>悬空高度层</span>
-            <button class="mini-btn" id="btnAirDown" title="降低悬空层（Q 键）">−</button>
-            <b id="airLayerVal" style="min-width:18px;text-align:center">0</b>
-            <button class="mini-btn" id="btnAirUp" title="升高悬空层（E 键）">+</button>
+          <div class="hub-body" id="funcHubBody">
+            <div class="hub-row">
+              <span class="hub-lbl">编辑</span>
+              <button class="tool-btn" id="btnRotate" title="旋转 90°（快捷键 R）">↻ 旋转 <kbd>R</kbd></button>
+              <button class="tool-btn tech-on" id="btnTechSnap" title="自动对齐销孔/十字轴轴线，齿轮按真实节圆中心距啮合对齿">⚙ 科技吸附</button>
+              <button class="tool-btn" id="btnHubQuickSnap" title="把选中积木或当前预览精准对齐到最近销孔/齿轮">⚙ 精准吸附</button>
+              <button class="tool-btn btn-icon" id="btnUndo" title="撤销 (Ctrl+Z)">↶ 撤销</button>
+              <button class="tool-btn" id="btnRedo" title="重做 (Ctrl+Y)">↷ 重做</button>
+              <button class="tool-btn" id="btnClear" title="清空底板（可撤销）">🗑 清空</button>
+            </div>
+            <div class="hub-row">
+              <span class="hub-lbl">视角</span>
+              <button class="mini-btn" data-cam="iso">等轴</button>
+              <button class="mini-btn" data-cam="top">俯视</button>
+              <button class="mini-btn" data-cam="front">正视</button>
+              <button class="mini-btn" id="btnZoomIn">＋</button>
+              <button class="mini-btn" id="btnZoomOut">－</button>
+              <button class="mini-btn" id="btnToggleLeftTop" title="收起或展开左侧零件栏">左栏</button>
+              <button class="mini-btn" id="btnToggleRightTop" title="收起或展开右侧属性栏">右栏</button>
+              <button class="mini-btn" id="btnGridToggle">网格线</button>
+              <span style="display:inline-flex;gap:4px;align-items:center;margin-left:2px">
+                <button class="base-color-dot active" data-basecolor="#3A9D4E" style="background:#3A9D4E" title="绿色底板"></button>
+                <button class="base-color-dot" data-basecolor="#A0A5A9" style="background:#A0A5A9" title="浅灰底板"></button>
+                <button class="base-color-dot" data-basecolor="#6C6E68" style="background:#6C6E68" title="深灰底板"></button>
+                <button class="base-color-dot" data-basecolor="#D8C39A" style="background:#D8C39A" title="沙色底板"></button>
+              </span>
+            </div>
+            <div class="hub-row">
+              <span class="hub-lbl">底板</span>
+              <select id="baseSizeSelect" class="mini-btn" style="padding:4px 5px;outline:none" title="选择无限底板、限定尺寸或无底板模式">
+                <option value="infinite">底板：无限大</option>
+                <option value="none">底板：无（齿轮/机械）</option>
+                <option value="16">底板：16×16</option>
+                <option value="24">底板：24×24</option>
+                <option value="32">底板：32×32</option>
+                <option value="48">底板：48×48</option>
+                <option value="64">底板：64×64</option>
+                <option value="96">底板：96×96</option>
+                <option value="custom">自定义边长…</option>
+              </select>
+              <span id="baseCustomWrap" style="display:none;align-items:center;gap:3px">
+                <input type="number" id="baseCustomInput" min="4" max="256" value="32" class="mini-btn" style="width:48px;padding:4px 3px" title="输入边长（4~256 凸点）" />
+                <button class="mini-btn" id="btnBaseCustomApply">设定</button>
+              </span>
+              <div id="airLayerBar" style="display:none;align-items:center;gap:4px;font-size:11px;color:#4b5565">
+                <span>悬空层</span>
+                <button class="mini-btn" id="btnAirDown" title="降低悬空层（Q 键）">−</button>
+                <b id="airLayerVal" style="min-width:16px;text-align:center">0</b>
+                <button class="mini-btn" id="btnAirUp" title="升高悬空层（E 键）">+</button>
+              </div>
+              <span class="hub-tip">双击零件/地面移动视角中心</span>
+            </div>
+            <div class="hub-row">
+              <span class="hub-lbl">拼搭</span>
+              <button class="mini-btn" id="hubStepModeBtn" style="font-weight:700;color:#1864ab">🪜 分步拼搭</button>
+              <span style="font-size:10.5px;color:#6c7686">快捷键：<kbd>WASD</kbd> 微调 · <kbd>Q</kbd><kbd>E</kbd> 升降 · <kbd>R</kbd> 旋转 · <kbd>G</kbd> 吸附 · <kbd>Enter</kbd> 放置</span>
+            </div>
           </div>
         </div>
 
@@ -516,6 +576,18 @@
           </div>
           <input type="range" class="step-slider" id="stepSlider" min="0" max="18" value="1" style="width:100%" />
           <div class="step-detail" id="stepDetail">本步零件：…</div>
+          <div class="step-legend">
+            <span class="step-lg"><i style="background:#a8b2c0"></i>已完成（保留原色）</span>
+            <span class="step-lg"><i id="stepCurDot" style="background:#ff9f0a"></i>当前步高亮</span>
+            <span class="step-lg"><i style="background:#4fc3f7;opacity:.65"></i>下一步预览</span>
+            <span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px">当前步色：
+              <button class="step-hi-dot active" data-hi="#FF9F0A" style="background:#FF9F0A" title="亮橙高亮"></button>
+              <button class="step-hi-dot" data-hi="#2F9E44" style="background:#2F9E44" title="翠绿高亮"></button>
+              <button class="step-hi-dot" data-hi="#1C7ED6" style="background:#1C7ED6" title="蓝色高亮"></button>
+              <button class="step-hi-dot" data-hi="#D6336C" style="background:#D6336C" title="玫红高亮"></button>
+              <button class="step-hi-dot" data-hi="orig" style="background:linear-gradient(135deg,#ddd 50%,#888 50%);font-size:8px" title="当前步也保留原色"></button>
+            </span>
+          </div>
           <div class="step-controls">
             <button class="btn btn-sm" id="btnPrevStep">← 上一步</button>
             <button class="btn btn-sm btn-primary" id="btnNextStep">下一步 →</button>
@@ -525,7 +597,7 @@
         </div>
 
         <div class="float-card kb-move-bar" id="kbMoveBar">
-          <span id="kbMoveText">点选积木后用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 微调对齐 · <kbd>Q</kbd><kbd>E</kbd> 升降 · <kbd>R</kbd> 旋转 · <kbd>G</kbd> 精准吸附 · <kbd>Enter</kbd> 放置</span>
+          <span id="kbMoveText"></span>
           <button class="btn btn-xs btn-primary" id="btnQuickSnapBtn" title="把选中积木/放置预览精准对齐到最近的销孔或齿轮">⚙ 精准吸附 G</button>
         </div>
         <div class="float-card status-bar" id="statusBar">
@@ -533,9 +605,6 @@
           <span id="statusPartInfo">已就绪</span>
           <span id="techSnapHint" style="color:#0b7285;font-weight:600"></span>
           <span id="saveStateInfo" style="color:#7a8699">自动保存已开启</span>
-        </div>
-        <div class="float-card shortcut-hint">
-          WASD 移动 · Q/E 升降 · R 旋转 · G 精准吸附 · Enter 放置 · <kbd>Del</kbd> 删除
         </div>
       </main>
 
@@ -553,11 +622,16 @@
         </div>
 
         <div class="prop-card">
-          <div class="prop-head"><span>积木颜色</span><span id="colorNameLabel" style="font-weight:500;color:var(--muted)">经典红</span></div>
+          <div class="prop-head"><span>积木颜色</span><span id="colorNameLabel" style="font-weight:500;color:var(--muted)">智能配色</span></div>
+          <button class="btn btn-sm auto-color-btn active" id="btnAutoColor" title="开启后按零件种类与周围积木自动搭配颜色，相邻零件自动避开同色；点击任意色块即切换为手动固定色">🎨 智能配色：开</button>
           <div class="color-grid" id="colorGrid"></div>
           <div class="color-custom-row">
             <span>自定义调色盘</span>
-            <input type="color" id="customColorPicker" value="#c91a09" />
+            <input type="color" id="customColorPicker" value="#0055BF" />
+          </div>
+          <div class="color-recolor-row">
+            <button class="btn" id="btnSceneAutoColor" title="按种类与相邻防同色为画布上的零件重新配色（可 Ctrl+Z 撤销）">✨ 画布智能分色</button>
+            <button class="btn" id="btnRestoreModelColors" title="恢复导入模型或手动配色前的原始颜色">↩ 恢复原色</button>
           </div>
         </div>
 
@@ -643,7 +717,6 @@
 
 <input type="file" id="datFileInput" accept=".dat" multiple style="display:none" />
 <input type="file" id="jsonFileInput" accept=".json" style="display:none" />
-<div class="toast-wrap" id="toastWrap"></div>
 
 
 <input type="file" id="ldrFileInput" accept=".ldr,.mpd" multiple style="display:none">
@@ -723,7 +796,7 @@ try { localStorage.removeItem('bricklab_autosave_v3'); } catch {}
 const LOCAL_MODELS_KEY = 'bricklab_models_v1';
 
 const $ = (id) => document.getElementById(id);
-const hexUpper = (h) => (h || '#C91A09').toUpperCase();
+const hexUpper = (h) => (h || '#A0A5A9').toUpperCase();
 
 function hexToRgb(hex) {
   const h = hexUpper(hex).replace('#', '');
@@ -749,10 +822,12 @@ function colorLabel(hex) {
    ========================================================================= */
 function toast(msg, type = '', duration = 2800) {
   const wrap = $('toastWrap');
+  while (wrap.children.length >= 3) wrap.firstElementChild.remove();
   const t = document.createElement('div');
   t.className = 'toast' + (type ? ' ' + type : '');
   t.textContent = msg;
   wrap.appendChild(t);
+  try { positionKbMoveBar(); } catch (e) {}
   setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .25s'; setTimeout(() => t.remove(), 260); }, duration);
 }
 
@@ -794,8 +869,8 @@ function getMaterial(hex, transparentHint = false) {
       metalness: 0.02,
       envMapIntensity: 0.72,
       transparent: isTrans,
-      opacity: isTrans ? 0.62 : 1,
-      depthWrite: !isTrans,
+      opacity: isTrans ? 0.56 : 1,
+      depthWrite: true,
       polygonOffset: true,
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1
@@ -1158,9 +1233,9 @@ function loadOnlinePart(id, forceMainOnly = false) {
    ========================================================================= */
 const glCanvas = $('glCanvas');
 const viewportWrap = $('viewportWrap');
-const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setClearColor(0x000000, 0);
+const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setClearColor(0xeef1f6, 1);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
@@ -1170,6 +1245,7 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeef1f6);
 scene.environment = envTex;
 
 const camera = new THREE.PerspectiveCamera(38, 1, 0.15, 60000);
@@ -1425,13 +1501,14 @@ const brickGroup = new THREE.Group();
 scene.add(brickGroup);
 const nextGhostGroup = new THREE.Group();
 scene.add(nextGhostGroup);
-const nextGhostMat = new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.24, depthWrite: false });
+const nextGhostMat = new THREE.MeshBasicMaterial({ color: 0x4fc3f7, transparent: true, opacity: 0.34, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
 
-const ghostMat = new THREE.MeshStandardMaterial({ color: 0xc91a09, transparent: true, opacity: 0.52, depthWrite: false, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const ghostMat = new THREE.MeshStandardMaterial({ color: 0x0055bf, transparent: true, opacity: 0.6, depthWrite: true, roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const ghostMesh = new THREE.Mesh(new THREE.BufferGeometry(), ghostMat);
 ghostMesh.visible = false;
+ghostMesh.renderOrder = 3;
 scene.add(ghostMesh);
-const dragGhostMat = new THREE.MeshStandardMaterial({ color: 0x40c057, transparent: true, opacity: 0.6, roughness: 0.35, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const dragGhostMat = new THREE.MeshStandardMaterial({ color: 0x40c057, transparent: true, opacity: 0.8, roughness: 0.35, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
 const dragGhostMesh = new THREE.Mesh(new THREE.BufferGeometry(), dragGhostMat);
 dragGhostMesh.visible = false;
 dragGhostMesh.matrixAutoUpdate = true;
@@ -1455,7 +1532,9 @@ const state = {
   wikiLimit: 48,
   tool: 'place',
   activePartKey: 'b:3001',
-  color: PALETTE[0].hex,
+  color: '#0055BF',
+  autoColor: localStorage.getItem('bricklab_autocolor') !== '0',
+  stepHiColor: localStorage.getItem('bricklab_step_hi') || '#FF9F0A',
   rot: 0,
   bricks: [],
   selectedUid: null,
@@ -2246,35 +2325,47 @@ function getPartEdgeGeo(p) {
 }
 
 function syncSceneMeshes(popSet = null) {
-  brickGroup.clear();
-  brickMeshes.clear();
-  popAnims.length = 0;
+  // Incremental mesh diffing: never clear & recreate the whole scene (prevents flicker on step changes / slider drags)
   const _visArr = visibleBricksList();
-  for (const b of _visArr) {
+  const wantUids = new Set();
+  const outlineOkAll = _visArr.length <= 220;
+  for (let i = 0; i < _visArr.length; i++) {
+    const b = _visArr[i];
     const p = PARTS.get(b.partKey);
     if (!p || !p.geometry) continue;
-    const mesh = new THREE.Mesh(p.geometry, getMaterial(b.color, p.transparent));
-    if (b.m4) {
-      new THREE.Matrix4().fromArray(b.m4).decompose(mesh.position, mesh.quaternion, mesh.scale);
-    } else {
-      const wp = brickWorldPos(b);
-      mesh.position.set(wp.x, wp.y, wp.z);
-      mesh.rotation.y = b.rot * Math.PI / 2;
+    wantUids.add(b.uid);
+    let mesh = brickMeshes.get(b.uid);
+    if (!mesh) {
+      mesh = new THREE.Mesh(p.geometry, getBrickRenderMaterial(b, p));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData.uid = b.uid;
+      const outline = new THREE.LineSegments(getPartEdgeGeo(p), brickEdgeMat);
+      outline.userData.isEdgeOutline = true;
+      outline.raycast = () => {};
+      mesh.add(outline);
+      mesh.userData.outline = outline;
+      mesh.userData.partKey = b.partKey;
+      mesh.userData.posKey = '';
+      mesh.userData.matKey = '';
+      brickGroup.add(mesh);
+      brickMeshes.set(b.uid, mesh);
+    } else if (mesh.userData.partKey !== b.partKey) {
+      mesh.geometry = p.geometry;
+      if (mesh.userData.outline) mesh.userData.outline.geometry = getPartEdgeGeo(p);
+      mesh.userData.partKey = b.partKey;
+      mesh.userData.posKey = '';
     }
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    mesh.userData.uid = b.uid;
-    const outline = new THREE.LineSegments(getPartEdgeGeo(p), brickEdgeMat);
-    outline.userData.isEdgeOutline = true;
-    outline.raycast = () => {}; // keep outlines out of raycast picking
-    outline.visible = _visArr.length <= 1800 && (p.triCount || 0) < 600;
-    mesh.add(outline);
-    brickGroup.add(mesh);
-    brickMeshes.set(b.uid, mesh);
-    if (popSet && popSet.has(b.uid)) {
-      mesh.scale.setScalar(0.45);
-      popAnims.push({ mesh, t0: performance.now() });
-    }
+    const pk = brickPosKey(b);
+    if (!mesh.visible) mesh.visible = true;
+    if (mesh.userData.posKey !== pk) { applyBrickTransformToMesh(b, mesh); mesh.userData.posKey = pk; }
+    const mk = getBrickMatKey(b, p);
+    if (mesh.userData.matKey !== mk) { mesh.material = getBrickRenderMaterial(b, p); mesh.userData.matKey = mk; }
+    const ov = outlineOkAll && (p.triCount || 0) < 600;
+    if (mesh.userData.outline && mesh.userData.outline.visible !== ov) mesh.userData.outline.visible = ov;
+  }
+  for (const [uid, mesh] of brickMeshes) {
+    if (!wantUids.has(uid)) { brickGroup.remove(mesh); brickMeshes.delete(uid); }
   }
   rebuildNextPreview();
   updateSelectionBox();
@@ -2282,23 +2373,78 @@ function syncSceneMeshes(popSet = null) {
   updateStepUI();
 }
 
+const _upAxisY = new THREE.Vector3(0, 1, 0);
+const _tmpDecompQ = new THREE.Quaternion(), _tmpDecompS = new THREE.Vector3();
+function brickPosKey(b) {
+  return b.m4 ? b.m4.join(',') : b.x + ',' + b.y + ',' + b.z + ',' + b.rot;
+}
+function applyBrickTransformToMesh(b, mesh) {
+  if (b.m4) {
+    const M = new THREE.Matrix4().fromArray(b.m4);
+    M.decompose(mesh.position, mesh.quaternion, _tmpDecompS);
+    mesh.scale.set(1, 1, 1);
+  } else {
+    const wp = brickWorldPos(b);
+    mesh.position.set(wp.x, wp.y, wp.z);
+    mesh.quaternion.setFromAxisAngle(_upAxisY, b.rot * Math.PI / 2);
+    mesh.scale.set(1, 1, 1);
+  }
+  mesh.updateMatrixWorld(true);
+}
+
+const stepHiMatCache = new Map();
+function getStepHiMaterial(hex) {
+  const c = hexUpper(hex);
+  if (!stepHiMatCache.has(c)) {
+    stepHiMatCache.set(c, new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c), emissive: new THREE.Color(c), emissiveIntensity: 0.24,
+      roughness: 0.32, metalness: 0.02, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+    }));
+  }
+  return stepHiMatCache.get(c);
+}
+function isCurrentStepHighlight(b) {
+  return state.stepMode && b.step === state.buildStep && state.stepHiColor !== 'orig';
+}
+function getBrickRenderMaterial(b, p) {
+  if (isCurrentStepHighlight(b)) return getStepHiMaterial(state.stepHiColor);
+  return getMaterial(b.color, !!(b.trans || p.transparent));
+}
+function getBrickMatKey(b, p) {
+  if (isCurrentStepHighlight(b)) return 'hi:' + hexUpper(state.stepHiColor);
+  return 'std:' + hexUpper(b.color) + '_' + !!(b.trans || p.transparent);
+}
+
+const nextGhostMeshes = new Map();
 function rebuildNextPreview() {
-  nextGhostGroup.clear();
-  if (!state.stepMode || !state.showNext) return;
+  if (!state.stepMode || !state.showNext) {
+    if (nextGhostGroup.children.length) nextGhostGroup.clear();
+    nextGhostMeshes.clear();
+    return;
+  }
   const nextStep = state.buildStep + 1;
+  const want = new Set();
   for (const b of state.bricks) {
     if (b.step !== nextStep) continue;
     const p = PARTS.get(b.partKey);
     if (!p || !p.geometry) continue;
-    const mesh = new THREE.Mesh(p.geometry, nextGhostMat);
-    if (b.m4) {
-      new THREE.Matrix4().fromArray(b.m4).decompose(mesh.position, mesh.quaternion, mesh.scale);
-    } else {
-      const wp = brickWorldPos(b);
-      mesh.position.set(wp.x, wp.y, wp.z);
-      mesh.rotation.y = b.rot * Math.PI / 2;
+    want.add(b.uid);
+    let mesh = nextGhostMeshes.get(b.uid);
+    if (!mesh || mesh.userData.partKey !== b.partKey) {
+      if (mesh) nextGhostGroup.remove(mesh);
+      mesh = new THREE.Mesh(p.geometry, nextGhostMat);
+      mesh.raycast = () => {};
+      mesh.renderOrder = 2;
+      mesh.userData.partKey = b.partKey;
+      mesh.userData.posKey = '';
+      nextGhostGroup.add(mesh);
+      nextGhostMeshes.set(b.uid, mesh);
     }
-    nextGhostGroup.add(mesh);
+    const pk = brickPosKey(b);
+    if (mesh.userData.posKey !== pk) { applyBrickTransformToMesh(b, mesh); mesh.userData.posKey = pk; }
+  }
+  for (const [uid, mesh] of nextGhostMeshes) {
+    if (!want.has(uid)) { nextGhostGroup.remove(mesh); nextGhostMeshes.delete(uid); }
   }
 }
 
@@ -2459,8 +2605,9 @@ function updateGhostFromTarget(t) {
     return;
   }
   ghostMesh.geometry = p.geometry;
-  ghostMat.color.set(t.valid ? state.color : '#ff2020');
-  ghostMat.opacity = t.valid ? 0.52 : 0.38;
+  const col = state.autoColor ? pickSmartColor(p, t) : state.color;
+  ghostMat.color.set(t.valid ? col : '#ff2020');
+  ghostMat.opacity = t.valid ? 0.62 : 0.42;
   ghostMesh.matrixAutoUpdate = true;
   if (t.m4) {
     const _gm = new THREE.Matrix4().fromArray(t.m4);
@@ -2619,8 +2766,11 @@ async function restoreModelData(data) {
    ========================================================================= */
 function addBrickAtTarget(t) {
   if (!t || !t.valid) return false;
+  const p = PARTS.get(state.activePartKey);
+  if (!p) return false;
+  const col = state.autoColor ? pickSmartColor(p, t) : state.color;
   const step = state.stepMode ? state.buildStep : (state.totalSteps + 1);
-  const b = { uid: uidCounter++, partKey: state.activePartKey, x: t.x, y: t.y, z: t.z, rot: (t.rotOut !== undefined ? t.rotOut : state.rot), color: state.color, step };
+  const b = { uid: uidCounter++, partKey: state.activePartKey, x: t.x, y: t.y, z: t.z, rot: (t.rotOut !== undefined ? t.rotOut : state.rot), color: col, trans: state.autoColor ? false : !!state.colorTrans, step };
   if (t.m4) b.m4 = Array.from(t.m4);
   commitSnapshot();
   state.bricks.push(b);
@@ -2706,6 +2856,7 @@ function setTool(tool) {
   updateSelectionBox();
   updateSelectionBoxUI();
   updateStatus();
+  try { updateKbMoveBar(); } catch (e) {}
 }
 
 function selectBrick(uid) {
@@ -2766,7 +2917,8 @@ function updatePropCard() {
   $('propZh').textContent = p.zh || p.en;
   $('propEn').textContent = p.en || '';
   $('propBadges').innerHTML = `<span class="badge">编号 ${p.partNum}</span><span class="badge">${p.w}×${p.d} 凸点</span><span class="badge">${p.h} 层板厚</span>`;
-  const thumb = getThumb(p.key, state.color, false);
+  const col = state.autoColor ? categoryThumbColor(p) : state.color;
+  const thumb = getThumb(p.key, col, true);
   $('propThumb').innerHTML = thumb ? `<img src="${thumb}" alt="">` : '<div class="thumb-placeholder">🧱</div>';
 }
 
@@ -2848,25 +3000,26 @@ function getThumb(partKey, colorHex, renderIfMissing = false) {
   const ck = partKey + '|' + colorHex + '|150';
   if (thumbCache.has(ck)) return thumbCache.get(ck);
   if (renderIfMissing) return renderThumbNow(part, colorHex);
-  if (!thumbQueue.includes(partKey)) thumbQueue.push(partKey);
+  if (!thumbQueue.some(q => q.pk === partKey && q.color === colorHex)) thumbQueue.push({ pk: partKey, color: colorHex });
   return null;
 }
 
 function pumpThumbQueue() {
   if (state.view === 'studio' && thumbQueue.length) {
     for (let i = 0; i < 4 && thumbQueue.length; i++) {
-      const pk = thumbQueue.shift();
+      const item = thumbQueue.shift();
+      if (!item) continue;
+      const pk = item.pk, color = item.color || categoryThumbColor(PARTS.get(pk));
       const part = PARTS.get(pk);
       if (!part || !part.geometry) continue;
-      const color = part.key === state.activePartKey ? state.color : '#C91A09';
       renderThumbNow(part, color);
       document.querySelectorAll(`[data-thumb-part="${CSS.escape(pk)}"]`).forEach(box => {
-        const url = getThumb(pk, pk === state.activePartKey ? state.color : '#C91A09');
+        const url = getThumb(pk, color);
         if (url) box.innerHTML = `<img src="${url}" alt="">`;
       });
-      // Also update wiki card thumbs by data attribute if visible
       document.querySelectorAll(`[data-wiki-thumb="${CSS.escape(pk)}"]`).forEach(box => {
-        const url = getThumb(pk, '#C91A09');
+        const wcol = categoryThumbColor(part);
+        const url = getThumb(pk, wcol);
         if (url) box.innerHTML = `<img src="${url}" alt="">`;
       });
     }
@@ -2877,9 +3030,10 @@ function pumpThumbQueue() {
       const pk = wikiThumbQueue.shift();
       const part = PARTS.get(pk);
       if (!part || !part.geometry) continue;
-      renderThumbNow(part, '#C91A09');
+      const wcol = categoryThumbColor(part);
+      renderThumbNow(part, wcol);
       document.querySelectorAll(`[data-wiki-thumb="${CSS.escape(pk)}"]`).forEach(box => {
-        box.innerHTML = `<img src="${getThumb(pk, '#C91A09')}" alt="">`;
+        box.innerHTML = `<img src="${getThumb(pk, wcol)}" alt="">`;
       });
     }
   }
@@ -3042,8 +3196,9 @@ function renderLeftGrid(preserveScroll = false) {
   } else {
     grid.innerHTML = items.map(it => {
       const isActive = it.key === state.activePartKey;
-      const thumb = it.part ? getThumb(it.key, isActive ? state.color : '#C91A09', false) : null;
-      return `<div class="part-card ${isActive ? 'active' : ''}" data-partkey="${it.key}" data-online-id="${it.rawId || ''}" title="${(it.sub || '').replace(/"/g, '')}">
+      const thumb = it.part ? getThumb(it.key, categoryThumbColor(it.part), !!it.part.transparent) : null;
+      const tipText = ((it.title || '') + ' · ' + (it.meta || it.sub || '')).replace(/"/g, '');
+      return `<div class="part-card ${isActive ? 'active' : ''}" data-partkey="${it.key}" data-online-id="${it.rawId || ''}" title="${tipText}">
         <div class="part-thumb-box" data-thumb-part="${it.key}">${thumb ? `<img src="${thumb}" alt="">` : `<div class="thumb-placeholder">${placeholderBrickSvg()}</div>`}</div>
         <div class="part-card-name">${it.title}</div>
         <div class="part-card-meta">${it.meta}</div>
@@ -3292,12 +3447,11 @@ glCanvas.addEventListener('pointermove', (e) => {
   }
   if (e.buttons) return;
   kbLastMousePos = { x: e.clientX, y: e.clientY };
-  if (state.tool === 'place') {
-    currentHoverTarget = computePlacementTarget(getRayFromEvent(e));
-    updateGhostFromTarget(currentHoverTarget);
+  if (state.tool === 'place' && !kbGhostActive) {
+    pendingHoverPos = { clientX: e.clientX, clientY: e.clientY };
   } else {
-    ghostMesh.visible = false;
-    currentHoverTarget = null;
+    pendingHoverPos = null;
+    if (!kbGhostActive) { ghostMesh.visible = false; currentHoverTarget = null; }
   }
 });
 
@@ -3350,7 +3504,9 @@ window.addEventListener('pointerup', () => {
   pointerDownInfo = null;
 });
 
+let pendingHoverPos = null;
 glCanvas.addEventListener('pointerleave', () => {
+  pendingHoverPos = null;
   if (!kbGhostActive && !isDraggingBrick) ghostMesh.visible = false;
 });
 
@@ -3569,11 +3725,34 @@ function quickSnapActiveTarget() {
   return { ok: false };
 }
 
+function positionWelcomeTip() {
+  const w = $('welcomeTip'), hub = $('funcHub');
+  if (w && hub) w.style.top = (hub.offsetTop + hub.offsetHeight + 8) + 'px';
+}
+function positionKbMoveBar() {
+  const vp = $('viewportWrap');
+  let nextBottom = 48;
+  const panel = $('stepPanel');
+  if (panel && panel.classList.contains('open')) nextBottom = 48 + panel.offsetHeight + 8;
+  const kb = $('kbMoveBar');
+  if (kb && kb.classList.contains('show')) {
+    kb.style.bottom = nextBottom + 'px';
+    nextBottom += kb.offsetHeight + 8;
+  }
+  const tw = $('toastWrap');
+  if (tw && vp) tw.style.bottom = nextBottom + 'px';
+}
+
 function updateKbMoveBar() {
   const txt = $('kbMoveText');
-  if (!txt) return;
+  const bar = $('kbMoveBar');
+  if (!txt || !bar) return;
+  const shouldShow = !!(isDraggingBrick || kbGhostActive || (state.tool === 'select' && state.selectedUid != null));
+  bar.classList.toggle('show', shouldShow);
+  if (!shouldShow) return;
   if (isDraggingBrick) {
     txt.innerHTML = '正在拖动零件：<b>松手放下</b> · <kbd>Q</kbd>/<kbd>E</kbd> 调整高度 · <kbd>Esc</kbd> 取消拖动';
+    positionKbMoveBar();
     return;
   }
   if (state.tool === 'select' && state.selectedUid != null) {
@@ -3581,15 +3760,17 @@ function updateKbMoveBar() {
     if (b) {
       const m = getBrickMatrixWorld(b, new THREE.Matrix4()).elements;
       txt.innerHTML = '已选中：X <b>' + m[12].toFixed(2) + '</b> Y <b>' + m[13].toFixed(2) + '</b> Z <b>' + m[14].toFixed(2) + '</b> ｜ <kbd>WASD</kbd> 移1格 · <kbd>Q</kbd><kbd>E</kbd> 升降 · <kbd>R</kbd> 旋转 · <kbd>G</kbd> 吸附';
+      positionKbMoveBar();
       return;
     }
   }
   if (kbGhostActive && kbGhostTarget) {
     const m = kbGhostTarget.m4;
     txt.innerHTML = '键盘微调预览：X <b>' + (m ? m[12] : kbGhostTarget.centerX).toFixed(2) + '</b> Y <b>' + (m ? m[13] : kbGhostTarget.y * PLATE_H).toFixed(2) + '</b> Z <b>' + (m ? m[14] : kbGhostTarget.centerZ).toFixed(2) + '</b> ｜ <kbd>Enter</kbd> 放置（动鼠标恢复鼠标放置）';
+    positionKbMoveBar();
     return;
   }
-  txt.innerHTML = '点选积木后用 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 微调对齐 · <kbd>Q</kbd><kbd>E</kbd> 升降 · <kbd>R</kbd> 旋转 · <kbd>G</kbd> 精准吸附 · <kbd>Enter</kbd> 放置';
+  positionKbMoveBar();
 }
 
 if ($('btnQuickSnapBtn')) $('btnQuickSnapBtn').addEventListener('click', (e) => { e.stopPropagation(); quickSnapActiveTarget(); });
@@ -3696,6 +3877,8 @@ function duplicateSelected() {
   if (!b) return;
   state.activePartKey = b.partKey;
   state.color = b.color;
+  state.colorTrans = !!b.trans;
+  setAutoColor(false);
   state.rot = b.rot;
   updatePropCard();
   renderColorSwatches();
@@ -3710,25 +3893,151 @@ function deleteSelected() {
 /* =========================================================================
    11. Color Swatches & Right Panel Actions
    ========================================================================= */
+function categoryThumbColor(p) {
+  if (!p) return '#3B82F6';
+  if (p.isGear) return '#C99B2E';
+  switch (Number(p.cat)) {
+    case 0: return '#0055BF';
+    case 1: return '#1C7ED6';
+    case 2: return '#0CA678';
+    case 3: return '#F76707';
+    case 4: return '#2F9E44';
+    case 5: return '#6E8CA0';
+    case 6: return '#7950F2';
+    case 7: return '#E64980';
+    default: return '#5C7CFA';
+  }
+}
+const smartRgbCache = new Map();
+function smartRgb(hex) {
+  const c = hexUpper(hex);
+  let v = smartRgbCache.get(c);
+  if (!v) { v = hexToRgb(c); smartRgbCache.set(c, v); }
+  return v;
+}
+function smartPaletteForPart(p) {
+  if (p.isGear) return ['#D8C39A', '#A0A5A9', '#6C6E68', '#E4CD9E', '#F2CD37'];
+  const cat = Number(p.cat);
+  if (cat === 5) {
+    if ((p.w || 1) <= 1 && (p.d || 1) <= 2) return ['#A0A5A9', '#6C6E68', '#1B2A34', '#0055BF', '#C91A09', '#F2CD37'];
+    return ['#A0A5A9', '#6C6E68', '#1B2A34', '#FFFFFF', '#0055BF', '#C91A09', '#F2CD37'];
+  }
+  if (cat === 0) return ['#0055BF', '#F2CD37', '#FFFFFF', '#FE8A18', '#4BAE4F', '#C91A09', '#A0A5A9', '#D09168', '#7950F2', '#1B2A34'];
+  if (cat === 1 || cat === 2) return ['#6C6E68', '#0055BF', '#A0A5A9', '#FFFFFF', '#237841', '#FE8A18', '#1B2A34', '#C91A09'];
+  if (cat === 3) return ['#0055BF', '#F2CD37', '#FFFFFF', '#FE8A18', '#237841', '#C91A09', '#A0A5A9'];
+  if (cat === 4) return ['#A0A5A9', '#0055BF', '#F2CD37', '#6C6E68', '#C91A09', '#FE8A18'];
+  return ['#0055BF', '#F2CD37', '#FFFFFF', '#FE8A18', '#4BAE4F', '#A0A5A9', '#D09168', '#7950F2', '#1B2A34', '#C91A09'];
+}
+function pickSmartColor(p, t, colorOverrides = null, excludeUid = null) {
+  const pal = smartPaletteForPart(p);
+  const cands = pal.map(hex => smartRgb(hex));
+  let wx = 0, wy = 0, wz = 0;
+  if (t.m4) { wx = t.m4[12]; wy = t.m4[13]; wz = t.m4[14]; }
+  else {
+    const r = (t.rotOut !== undefined ? t.rotOut : state.rot) || 0;
+    const { ew, ed } = effDims(p, r);
+    wx = t.centerX !== undefined ? t.centerX : ((t.x || 0) - state.baseSize / 2 + ew / 2);
+    wz = t.centerZ !== undefined ? t.centerZ : ((t.z || 0) - state.baseSize / 2 + ed / 2);
+    wy = (t.y || 0) * PLATE_H;
+  }
+  // Accumulate neighbor color pressure first so each candidate only checks neighbors within radius
+  const pens = new Array(pal.length).fill(0);
+  const seed = ((Math.round(wx * 3) * 73856093) ^ (Math.round(wz * 3) * 19349663) ^ (Math.round(wy * 10) * 83492791)) >>> 0;
+  for (let i = 0; i < pal.length; i++) pens[i] = ((seed >> (i % 16)) & 7) * 0.028 + i * 0.004;
+
+  const N = state.baseSize || 32;
+  const list = state.bricks;
+  for (let j = 0; j < list.length; j++) {
+    const nb = list[j];
+    if (excludeUid !== null && nb.uid === excludeUid) continue;
+    let nx, ny, nz;
+    if (nb.m4) { nx = nb.m4[12]; ny = nb.m4[13]; nz = nb.m4[14]; }
+    else { nx = (nb.x || 0) - N / 2; ny = (nb.y || 0) * PLATE_H; nz = (nb.z || 0) - N / 2; }
+    const dx = nx - wx, dz = nz - wz;
+    if (Math.abs(dx) > 7.5 || Math.abs(dz) > 7.5) continue;
+    const dy = ny - wy;
+    if (Math.abs(dy) > 6) continue;
+    const d2 = dx * dx + dy * dy + dz * dz;
+    if (d2 > 64) continue;
+    const w = 1.5 / (1 + d2 * 0.25);
+    const ncol = (colorOverrides && colorOverrides.has(nb.uid)) ? colorOverrides.get(nb.uid) : nb.color;
+    const nrgb = smartRgb(ncol);
+    for (let i = 0; i < cands.length; i++) {
+      const cr = cands[i][0] - nrgb[0], cg = cands[i][1] - nrgb[1], cb = cands[i][2] - nrgb[2];
+      const cd = Math.sqrt(cr * cr + cg * cg + cb * cb);
+      if (cd < 38) pens[i] += w * 6.0;
+      else if (cd < 112) pens[i] += w * 2.1;
+    }
+  }
+  let bestIdx = 0, bestVal = Infinity;
+  for (let i = 0; i < pal.length; i++) { if (pens[i] < bestVal) { bestVal = pens[i]; bestIdx = i; } }
+  return pal[bestIdx];
+}
+function updateAutoColorBtnUI() {
+  const btn = $('btnAutoColor');
+  if (btn) {
+    btn.classList.toggle('active', !!state.autoColor);
+    btn.textContent = state.autoColor ? '🎨 智能配色：开' : '🎨 智能配色：关（固定色）';
+  }
+  if ($('colorNameLabel')) $('colorNameLabel').textContent = state.autoColor ? '自动配色' : colorLabel(state.color);
+}
+function setAutoColor(on, announce = false) {
+  state.autoColor = !!on;
+  try { localStorage.setItem('bricklab_autocolor', state.autoColor ? '1' : '0'); } catch (e) {}
+  renderColorSwatches();
+  if (currentHoverTarget) updateGhostFromTarget(currentHoverTarget);
+  if (announce) toast(state.autoColor ? '已开启智能配色：按零件种类与相邻积木自动搭配、避开同色' : '已关闭智能配色：之后放置的零件统一使用当前色板颜色');
+}
 function renderColorSwatches() {
-  $('colorGrid').innerHTML = PALETTE.map(p => `<button class="swatch ${hexUpper(p.hex)===hexUpper(state.color)?'active':''}" data-color="${p.hex}" style="background:${p.hex}" title="${p.zh}" ${p.trans ? 'data-trans="1"' : ''}></button>`).join('');
-  $('colorGrid').querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyColorChoice(btn.dataset.color)));
-  $('colorNameLabel').textContent = colorLabel(state.color);
+  $('colorGrid').innerHTML = PALETTE.map(p => `<button class="swatch ${!state.autoColor && hexUpper(p.hex)===hexUpper(state.color)?'active':''}" data-color="${p.hex}" style="background:${p.hex}" title="${p.zh}" ${p.trans ? 'data-trans="1"' : ''}></button>`).join('');
+  $('colorGrid').querySelectorAll('.swatch').forEach(btn => btn.addEventListener('click', () => applyColorChoice(btn.dataset.color, btn.dataset.trans === '1')));
+  updateAutoColorBtnUI();
   $('customColorPicker').value = hexUpper(state.color).toLowerCase();
 }
-function applyColorChoice(hex) {
+function applyColorChoice(hex, isTrans = false) {
   state.color = hexUpper(hex);
-  const pal = PALETTE.find(p => hexUpper(p.hex) === state.color);
-  $('colorNameLabel').textContent = colorLabel(state.color);
+  state.colorTrans = !!isTrans;
+  state.autoColor = false;
+  try { localStorage.setItem('bricklab_autocolor', '0'); } catch (e) {}
   renderColorSwatches();
   if (state.selectedUid != null) {
     const b = state.bricks.find(x => x.uid === state.selectedUid);
     if (b) {
-      commitSnapshot(); b.color = state.color; syncSceneMeshes(); scheduleAutosave();
+      commitSnapshot();
+      if (b.origColor === undefined) b.origColor = b.color;
+      b.color = state.color; b.trans = !!isTrans;
+      syncSceneMeshes(); scheduleAutosave();
     }
   }
   updatePropCard();
+  if (currentHoverTarget) updateGhostFromTarget(currentHoverTarget);
 }
+if ($('btnAutoColor')) $('btnAutoColor').addEventListener('click', () => setAutoColor(!state.autoColor, true));
+if ($('btnSceneAutoColor')) $('btnSceneAutoColor').addEventListener('click', () => {
+  if (!state.bricks.length) { toast('画布还是空的，先放几块积木吧'); return; }
+  commitSnapshot();
+  const sorted = [...state.bricks].sort((a, b) => (a.y || 0) - (b.y || 0) || (a.x || 0) - (b.x || 0));
+  const overrides = new Map();
+  for (const b of sorted) {
+    const p = PARTS.get(b.partKey);
+    if (!p) continue;
+    if (b.origColor === undefined) b.origColor = b.color;
+    const t = b.m4 ? { m4: b.m4 } : { x: b.x, y: b.y, z: b.z, rotOut: b.rot };
+    const c = pickSmartColor(p, t, overrides, b.uid);
+    overrides.set(b.uid, c);
+    b.color = c; b.trans = false;
+  }
+  syncSceneMeshes(); scheduleAutosave();
+  toast('✨ 已按种类与相邻防同色完成画布智能分色（可 Ctrl+Z 或点“恢复原色”撤回）', 'success', 3600);
+});
+if ($('btnRestoreModelColors')) $('btnRestoreModelColors').addEventListener('click', () => {
+  let changed = 0;
+  for (const b of state.bricks) {
+    if (b.origColor !== undefined) { if (b.color !== b.origColor) changed++; b.color = b.origColor; delete b.origColor; }
+  }
+  if (changed) { commitSnapshot(); syncSceneMeshes(); scheduleAutosave(); toast('已恢复零件原始颜色', 'success'); }
+  else toast('当前没有可恢复的改色记录');
+});
 $('customColorPicker').addEventListener('input', (e) => {
   state.color = hexUpper(e.target.value);
   applyColorChoice(state.color);
@@ -3746,7 +4055,12 @@ function computeTotalSteps() {
 function updateStepUI() {
   const panel = $('stepPanel');
   panel.classList.toggle('open', state.stepMode);
-  if (!state.stepMode) { stopStepPlayback(); return; }
+  const hubBtn = $('hubStepModeBtn');
+  if (hubBtn) { hubBtn.textContent = state.stepMode ? '退出分步模式' : '🪜 分步拼搭'; hubBtn.classList.toggle('active', !!state.stepMode); }
+  const curDot = $('stepCurDot');
+  if (curDot) curDot.style.background = state.stepHiColor === 'orig' ? '#8C959F' : state.stepHiColor;
+  document.querySelectorAll('.step-hi-dot').forEach(b => b.classList.toggle('active', b.dataset.hi === state.stepHiColor));
+  if (!state.stepMode) { stopStepPlayback(); positionKbMoveBar(); return; }
   state.totalSteps = computeTotalSteps();
   state.buildStep = Math.max(0, Math.min(state.totalSteps, state.buildStep));
   $('stepTitleText').textContent = `第 ${state.buildStep} / ${state.totalSteps} 步`;
@@ -3762,7 +4076,34 @@ function updateStepUI() {
   }
   const desc = cur.length ? [...agg.entries()].map(([n, c]) => `${n} ×${c}`).join('、') : (state.buildStep === 0 ? '底板已清空，点击“下一步”开始放置第一批零件' : '本步无零件');
   $('stepDetail').textContent = '本步零件：' + desc;
+  positionKbMoveBar();
 }
+document.querySelectorAll('.step-hi-dot').forEach(btn => btn.addEventListener('click', () => {
+  state.stepHiColor = btn.dataset.hi;
+  try { localStorage.setItem('bricklab_step_hi', state.stepHiColor); } catch (e) {}
+  syncSceneMeshes();
+}));
+if ($('btnHubQuickSnap')) $('btnHubQuickSnap').addEventListener('click', () => { quickSnapActiveTarget(); });
+if ($('hubStepModeBtn')) $('hubStepModeBtn').addEventListener('click', () => {
+  if (state.stepMode) exitStepMode();
+  else enterStepMode(true);
+});
+(function initFuncHub() {
+  const hub = $('funcHub'), btn = $('btnHubCollapse');
+  if (!hub || !btn) return;
+  const apply = (collapsed) => {
+    hub.classList.toggle('hub-collapsed', collapsed);
+    btn.textContent = collapsed ? '展开 ▸' : '收起 ▾';
+    btn.title = collapsed ? '点击展开全部功能组件' : '一键收起功能组件（保留放置/选择/拆除快捷按钮）';
+    positionWelcomeTip();
+  };
+  apply(localStorage.getItem('bricklab_hub_collapsed') === '1');
+  btn.addEventListener('click', () => {
+    const next = !hub.classList.contains('hub-collapsed');
+    try { localStorage.setItem('bricklab_hub_collapsed', next ? '1' : '0'); } catch (e) {}
+    apply(next);
+  });
+})();
 
 function setBuildStep(n) {
   stopStepPlayback();
@@ -3897,7 +4238,7 @@ function renderWikiGrid(resetLimit = false) {
   $('wikiResultCount').textContent = `显示 ${shown.length} / 共 ${items.length} 个零件`;
   $('wikiGrid').innerHTML = shown.map((it, idx) => {
     const p = it.part;
-    const thumb = !it.unloaded ? getThumb(p.key, '#C91A09', false) : null;
+    const thumb = !it.unloaded ? getThumb(p.key, categoryThumbColor(p), false) : null;
     if (!it.unloaded && !thumb && !wikiThumbQueue.includes(p.key)) wikiThumbQueue.push(p.key);
     return `<div class="wiki-card" data-widx="${idx}">
       <div class="wiki-thumb">
@@ -4254,11 +4595,19 @@ $('jsonFileInput').addEventListener('change', (e) => {
   if (f) handleJsonImportFile(f);
 });
 
-function colorCodeForHex(hex) {
-  // Exact palette hex -> LDraw code; otherwise nearest palette
-  const exact = PALETTE.find(p => hexUpper(p.hex) === hexUpper(hex));
-  const item = exact || nearestPaletteItem(hex);
-  return item.code;
+function colorCodeForHex(hex, transHint = false) {
+  const c = hexUpper(hex);
+  let best = 71, bestD = Infinity;
+  const [r, g, b] = hexToRgb(c);
+  for (const [codeStr, hexV] of Object.entries(LDRAW_CODE_HEX)) {
+    const code = Number(codeStr);
+    const isTr = LDRAW_TRANS_CODES.has(code);
+    if (transHint && !isTr) continue;
+    const [pr, pg, pb] = hexToRgb(hexV);
+    const d = (pr - r) * (pr - r) + (pg - g) * (pg - g) + (pb - b) * (pb - b) + (isTr && !transHint ? 2500 : 0);
+    if (d < bestD) { bestD = d; best = code; }
+  }
+  return best;
 }
 
 function exportLdrScene() {
@@ -4294,7 +4643,7 @@ function exportLdrScene() {
     const r10 = +e[1].toFixed(6), r11 = +e[5].toFixed(6), r12 = +e[9].toFixed(6);
     const r20 = +e[2].toFixed(6), r21 = +e[6].toFixed(6), r22 = +e[10].toFixed(6);
     const tx = +e[12].toFixed(4), ty = +e[13].toFixed(4), tz = +e[14].toFixed(4);
-    const colCode = colorCodeForHex(b.color);
+    const colCode = colorCodeForHex(b.color, b.trans);
     const idFile = (p.source === 'import' ? (p.partNum || p.id) : (p.id || p.partNum)) + '.dat';
     lines.push(`1 ${colCode} ${tx} ${ty} ${tz} ${r00} ${r01} ${r02} ${r10} ${r11} ${r12} ${r20} ${r21} ${r22} ${idFile}`);
     count++;
@@ -4625,13 +4974,16 @@ $('btnSelDown').addEventListener('click', () => {
 /* =========================================================================
    18. Resize, Render Loop & Initialization
    ========================================================================= */
+let lastResizeW = 0, lastResizeH = 0;
 function resizeStudioRenderer() {
   const w = viewportWrap.clientWidth, h = viewportWrap.clientHeight;
-  if (!w || !h) return;
+  if (!w || !h || (w === lastResizeW && h === lastResizeH)) return;
+  lastResizeW = w; lastResizeH = h;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  if (baseplate) renderer.render(scene, camera);
+  positionKbMoveBar();
+  positionWelcomeTip();
 }
 new ResizeObserver(() => resizeStudioRenderer()).observe(viewportWrap);
 window.addEventListener('resize', resizeStudioRenderer);
@@ -4648,19 +5000,27 @@ function animate(now) {
     controls.update();
     if (selBox && selBox.visible && selBox.update) selBox.update();
     updateInfiniteBaseplate();
-    mainLight.position.set(controls.target.x + 24, controls.target.y + 40, controls.target.z + 22);
-    mainLight.target.position.copy(controls.target);
-    mainLight.target.updateMatrixWorld();
+    // Quantized light anchor: shadow map only updates in 2-stud steps so shadow texels never crawl during pan/orbit
+    const sx = Math.round(controls.target.x / 2) * 2, sy = Math.round(controls.target.y / 2) * 2, sz = Math.round(controls.target.z / 2) * 2;
+    if (mainLight.userData.lx !== sx || mainLight.userData.ly !== sy || mainLight.userData.lz !== sz) {
+      mainLight.userData.lx = sx; mainLight.userData.ly = sy; mainLight.userData.lz = sz;
+      mainLight.position.set(sx + 24, sy + 40, sz + 22);
+      mainLight.target.position.set(sx, sy, sz);
+      mainLight.target.updateMatrixWorld();
+    }
     const viewDist = camera.position.distanceTo(controls.target);
     scene.fog.near = Math.max(300, viewDist * 2.4);
     scene.fog.far = Math.max(1100, viewDist * 7);
-    for (let i = popAnims.length - 1; i >= 0; i--) {
-      const a = popAnims[i];
-      const t = Math.min(1, (now - a.t0) / 240);
-      const s = 0.45 + 0.55 * (1 - Math.pow(1 - t, 3));
-      a.mesh.scale.setScalar(s);
-      if (t >= 1) { a.mesh.scale.setScalar(1); popAnims.splice(i, 1); }
+    if (pendingHoverPos) {
+      if (!isDraggingBrick && state.tool === 'place') {
+        const hp = pendingHoverPos;
+        currentHoverTarget = computePlacementTarget(getRayFromEvent(hp));
+        updateGhostFromTarget(currentHoverTarget);
+      }
+      pendingHoverPos = null;
     }
+    const kbSig = (isDraggingBrick ? 1 : 0) + '|' + state.tool + '|' + (state.selectedUid == null ? -1 : state.selectedUid) + '|' + (kbGhostActive ? 1 : 0);
+    if (animate._lastKbSig !== kbSig) { animate._lastKbSig = kbSig; updateKbMoveBar(); }
     renderer.render(scene, camera);
     pumpThumbQueue();
   } else if (state.view === 'parts') {
@@ -4721,7 +5081,7 @@ async function boot() {
   // Warm up first 12 thumbnails immediately so library looks rich on frame 1
   const builtins = [...PARTS.values()].filter(p => p.source === 'builtin').slice(0, 16);
   for (const p of builtins) {
-    renderThumbNow(p, p.key === state.activePartKey ? state.color : '#C91A09');
+    renderThumbNow(p, categoryThumbColor(p));
   }
   renderLeftGrid(true);
   renderPropThumbRefresh();
@@ -4731,7 +5091,7 @@ async function boot() {
 function renderPropThumbRefresh() {
   const p = PARTS.get(state.activePartKey);
   if (!p) return;
-  $('propThumb').innerHTML = `<img src="${getThumb(p.key, state.color, true)}" alt="">`;
+  $('propThumb').innerHTML = `<img src="${getThumb(p.key, state.autoColor ? categoryThumbColor(p) : state.color, true)}" alt="">`;
 }
 
 boot().then(() => { setTimeout(() => { checkIncomingShareLink(); }, 350); });
@@ -4750,23 +5110,59 @@ function closeSaveMenuSafe() {
 
 // --- LDraw Color Table ---
 const LDRAW_CODE_HEX = {
-  0:'#05131D',1:'#0055BF',2:'#237841',3:'#008F9B',4:'#C91A09',5:'#C870A0',6:'#583927',7:'#9BA19D',8:'#6B5B55',9:'#B4D2E3',
-  10:'#4B9F4A',11:'#55A49B',12:'#FF6D77',13:'#FC97AC',14:'#F2CD37',15:'#FFFFFF',17:'#8FCD9B',18:'#F5CD2F',19:'#E4CD9E',20:'#C9A0DC',
-  25:'#FE8A18',26:'#923978',27:'#BBE90B',28:'#958A73',29:'#E4ADC8',32:'#1B2A34',33:'#0020A0',34:'#00852B',35:'#5EA0A8',36:'#C91A09',
-  41:'#F5CD2F',43:'#0055BF',45:'#F56617',46:'#F4F954',47:'#BBE90B',70:'#D09168',71:'#A0A5A9',72:'#6C6E68',73:'#7F807F',84:'#C870A0',
-  283:'#D09168',284:'#A85A38',286:'#352100',297:'#AA7F2E',308:'#352A1E',312:'#7A5B3E',313:'#8D6B4F',320:'#720012',321:'#00451B',
-  323:'#008F9B',326:'#BBE90B',330:'#9B8E44',335:'#36AEBF',350:'#5B93BD',353:'#8A8F94',355:'#A5A5A5',378:'#7C9C85',379:'#6074A1',
-  380:'#8C7C62',381:'#E57D05',382:'#B4883B',378:'#7C9C85'
+  0:'#1B2A34',1:'#1E5AA8',2:'#00852B',3:'#069D9F',4:'#B40000',5:'#D3359D',6:'#543324',7:'#8A928D',
+  8:'#545955',9:'#97CBD9',10:'#58AB41',11:'#00AAA4',12:'#F06D61',13:'#F6A9BB',14:'#FAC80A',15:'#F4F4F4',
+  16:'#FFFF80',17:'#ADD9A8',18:'#FFD67F',19:'#D7BA8C',20:'#AFBED6',21:'#E0FFB0',22:'#671F81',23:'#0E3E9A',
+  24:'#7F7F7F',25:'#D67923',26:'#901F76',27:'#A5CA18',28:'#897D62',29:'#FF9ECD',30:'#A06EB9',31:'#CDA4DE',
+  32:'#000000',33:'#0020A0',34:'#237841',35:'#56E646',36:'#C91A09',37:'#DF6695',38:'#FF800D',39:'#C1DFF0',
+  40:'#635F52',41:'#559AB7',42:'#C0FF00',43:'#AEE9EF',44:'#96709F',45:'#FC97AC',46:'#F5CD2F',47:'#FCFCFC',
+  52:'#A5A5CB',54:'#DAB000',57:'#F08F1C',60:'#645A4C',61:'#6C96BF',62:'#3CB371',63:'#AA4D8E',64:'#1B2A34',
+  65:'#FAC80A',66:'#F5CD2F',67:'#FCFCFC',68:'#FDC383',69:'#8A12A8',70:'#5F3109',71:'#969696',72:'#646464',
+  73:'#7396C8',74:'#7FC475',75:'#000000',76:'#635F61',77:'#FECCCF',78:'#FFC995',79:'#EEEEEE',80:'#767676',
+  81:'#C2C06F',82:'#DBAC34',83:'#0A1327',84:'#AA7D55',85:'#441A91',86:'#7B5D41',87:'#3E3C39',89:'#1C58A7',
+  92:'#BB805A',100:'#F9B7A5',110:'#26469A',112:'#4861AC',114:'#DF6695',115:'#B7D425',117:'#EEEEEE',118:'#9CD6CC',
+  120:'#DEEA92',121:'#F89A39',123:'#EE5434',125:'#F9A777',128:'#AD6140',129:'#640061',132:'#000000',133:'#000000',
+  134:'#764D3B',135:'#A0A0A0',137:'#5B7590',142:'#DEAC66',147:'#83724F',148:'#484D48',150:'#989B99',151:'#C8C8C8',
+  158:'#F18EBB',176:'#945148',178:'#AB673A',179:'#898788',180:'#DD982E',183:'#F6F2DF',184:'#D60026',185:'#0059A3',
+  186:'#008E3C',187:'#57392C',189:'#AC8247',191:'#FCAC00',200:'#708224',212:'#9DC3F7',213:'#476FB6',216:'#872B17',
+  218:'#8E5597',219:'#564E9D',220:'#9195CA',225:'#FAA964',226:'#FFEC6C',227:'#B5D96C',231:'#FCB76D',232:'#77C9D8',
+  234:'#FBE890',256:'#1B2A34',272:'#19325A',273:'#1E5AA8',284:'#C281A5',285:'#7DC291',288:'#00451A',293:'#6BABE4',
+  294:'#BDC6AD',295:'#FF94C2',296:'#ADADAD',297:'#AA7F2E',300:'#C27F53',302:'#AEE9EF',308:'#352100',313:'#ABD9FF',
+  315:'#8C8C8C',316:'#3E3C39',320:'#720012',321:'#469BC3',322:'#68C3E2',323:'#D3F2EA',324:'#B40000',326:'#E2F99A',
+  329:'#F5F3D7',330:'#77774E',332:'#D06D4F',333:'#DBEA7A',334:'#DFC176',335:'#88605E',339:'#C0FF00',341:'#F08F1C',
+  342:'#3E3C39',346:'#803D07',350:'#D67923',351:'#F785B1',353:'#FF6D77',360:'#FCFCFC',362:'#AEE9EF',363:'#635F52',
+  364:'#DF6695',365:'#671F81',366:'#D86D2C',367:'#56E646',368:'#EDFF21',370:'#755945',371:'#CCA373',373:'#75657D',
+  375:'#8A928D',376:'#F5CD2F',378:'#708E7C',379:'#70819A',383:'#CECECE',402:'#CA4C0B',406:'#19325A',422:'#915C3C',
+  423:'#543F33',424:'#DD9E47',430:'#F79B9B',431:'#665EA7',449:'#671F81',450:'#D27744',462:'#F58624',484:'#91501C',
+  490:'#A5CA18',493:'#656761',494:'#D0D0D0',495:'#AE7A59',496:'#969696',503:'#BCB4A5',504:'#898788',507:'#FA9C1C',
+  508:'#C65127',509:'#CF8A47',510:'#ACE35A',511:'#F4F4F4',10002:'#00852B',10003:'#069D9F',10005:'#D3359D',10008:'#545955',
+  10010:'#58AB41',10015:'#FFF230',10017:'#FF9494',10019:'#D7BA8C',10022:'#D05098',10026:'#901F76',10028:'#897D62',10029:'#FF9ECD',
+  10030:'#A06EB9',10031:'#CDA4DE',10035:'#56E646',10036:'#C91A09',10043:'#AEE9EF',10045:'#97CBD9',10046:'#AD659A',10047:'#FFFFFF',
+  10049:'#FECCCF',10057:'#F08F1C',10070:'#5F3109',10072:'#646464',10073:'#7396C8',10078:'#FFC995',10079:'#EEEEEE',10084:'#AA7D55',
+  10085:'#441A91',10092:'#BB805A',10135:'#A0A0A0',10137:'#5B7590',10147:'#83724F',10148:'#484D48',10150:'#989B99',10151:'#C8C8C8',
+  10189:'#AC8247',10191:'#FCAC00',10200:'#708224',10212:'#9DC3F7',10226:'#FFEC6C',10288:'#00451A',10297:'#AA7F2E',10308:'#352100',
+  10320:'#720012',10321:'#469BC3',10322:'#68C3E2',10323:'#D3F2EA',10326:'#E2F99A',10330:'#77774E',10351:'#56E646',10366:'#0020A0',
+  10375:'#212121',10378:'#708E7C',10484:'#91501C',11015:'#F4F4F4',11019:'#D7BA8C',20000:'#1B2A34',20001:'#1E5AA8',20002:'#00852B',
+  20004:'#B40000',20006:'#543324',20007:'#8A928D',20010:'#58AB41',20014:'#FAC80A',20015:'#F4F4F4',20019:'#D7BA8C',20022:'#671F81',
+  20028:'#897D62',20070:'#5F3109',20071:'#969696',20072:'#646464',20086:'#7B5D41',20288:'#00451A',20320:'#720012',20335:'#88605E',
+  20500:'#F8F3E4',30000:'#FCFCFC',30001:'#F4F4F4',30002:'#8A928D',30003:'#34434D',30004:'#D27744',30005:'#D7BA8C',30006:'#FED557',
+  30007:'#7C9051',30008:'#467083',30009:'#907450',30010:'#B40000',30011:'#ABD9FF',30012:'#D86D2C',30013:'#C65127',30014:'#78FC78',
+  30015:'#FFF230',30016:'#F785B1',30032:'#AFB5C7',30033:'#F45C40',30034:'#27867E',30035:'#FFE371',30037:'#BD7D85',30038:'#61AFFF',
+  30039:'#F7AD63',30040:'#595D60',30054:'#330000',30080:'#F4F4F4',30081:'#34434D',30082:'#595D60',30083:'#9C9C9C',30084:'#006400',
+  30085:'#7DB538',30086:'#0057A6',30087:'#68AECE',30088:'#4B0082',30089:'#8B0000',30090:'#FED557',30091:'#F7AD63',31000:'#6B5A5A',
+  31001:'#0057A6',31002:'#D9D5CC',
 };
+const LDRAW_TRANS_CODES = new Set([21,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,52,54,57,66,67,79,114,117,129,158,227,231,234,284,285,293,294,302,329,339,341,360,362,363,364,365,367,376,10035,10036,10043,10047,10057,10079,10351,10366,10375,11015,11019,30000]);
 function hexFromLdrawColor(codeStr, inheritHex) {
-  const s = String(codeStr).trim();
-  if (/^0x[0-9a-f]{6}$/i.test(s)) return '#' + s.slice(4).toUpperCase();
-  const n = parseInt(s, 10);
-  if (n === 16 && inheritHex) return inheritHex;
+  const s = String(codeStr == null ? '' : codeStr).trim();
+  if (/^0x[0-9a-f]{8}$/i.test(s) && (s[2] === '2' || s[2] === '3')) return '#' + s.slice(3).toUpperCase();
+  if (/^0x[0-9a-f]{6}$/i.test(s)) return '#' + s.slice(2).toUpperCase();
+  const n = Number(s);
+  if (!Number.isFinite(n)) return inheritHex || '#A0A5A9';
+  if (n === 16 || n === 24 || n === -1 || n === 4294967295) return inheritHex || '#A0A5A9';
+  if (n >= 0x2000000 && n <= 0x3FFFFFF) return '#' + (n & 0xFFFFFF).toString(16).padStart(6, '0').toUpperCase();
   if (LDRAW_CODE_HEX[n]) return LDRAW_CODE_HEX[n];
-  const pal = PALETTE.find(p => Number(p.code) === n);
-  if (pal) return hexUpper(pal.hex);
-  return '#C91A09';
+  return inheritHex || '#A0A5A9';
 }
 
 // --- Progress overlay for long imports ---
@@ -4898,7 +5294,7 @@ async function loadOfficialSet(setCode, stepByStep = false, opts = {}) {
       const m4 = W.elements.map(v => +v.toFixed(5));
       newBricks.push({
         uid: uidCounter++, partKey: pk,
-        x: 0, y: 0, z: 0, rot: 0, color: inst.colorHex, step: 1, m4
+        x: 0, y: 0, z: 0, rot: 0, color: inst.colorHex, trans: !!inst.colorTrans, step: 1, m4
       });
     }
     if (!newBricks.length) throw new Error('零件几何全部加载失败，请检查网络能否访问 LDraw 零件库');
@@ -5277,7 +5673,7 @@ function parseLDrawToInstances(text, fileName, opts = {}) {
   let skippedSubparts = 0, truncated = false;
   const MAX_BRICKS = opts.maxBricks || 6000;
 
-  function expand(ls, M_parent, colorInherit, depth) {
+  function expand(ls, M_parent, colorInherit, depth, colorInheritTrans = false) {
     if (depth > 20 || truncated) return;
     for (const line of ls) {
       if (instances.length >= MAX_BRICKS) { truncated = true; break; }
@@ -5296,13 +5692,15 @@ function parseLDrawToInstances(text, fileName, opts = {}) {
       );
       const M_combined = new THREE.Matrix4().multiplyMatrices(M_parent, M_line);
       const colHex = hexFromLdrawColor(t[1], colorInherit);
+      const rawColNum = Number(t[1]);
+      const colTrans = (rawColNum === 16 || rawColNum === 24) ? colorInheritTrans : LDRAW_TRANS_CODES.has(rawColNum);
       const isModelRef = lowerRef.endsWith('.dat') || lowerRef.endsWith('.ldr') || lowerRef.endsWith('.mpd');
       if (isModelRef) {
         const subKey = blocks.has(lowerRef) ? lowerRef : (blocks.has(baseLower) ? baseLower : (blocks.has('parts/' + lowerRef) ? 'parts/' + lowerRef : null));
         if (subKey) {
           const sub = blocks.get(subKey);
           if (!hasGeom(sub)) {
-            expand(sub, M_combined, colHex, depth + 1);
+            expand(sub, M_combined, colHex, depth + 1, colTrans);
             continue;
           }
           // Local block with real geometry -> inline custom rigid part (do NOT explode into triangles/primitives)
@@ -5311,13 +5709,13 @@ function parseLDrawToInstances(text, fileName, opts = {}) {
           const subText = sub.join('\n');
           ldrawTextByPath.set(uniqBase, subText);
           ldrawTextByBase.set(uniqBase, subText);
-          instances.push({ id: '__inl_' + h, inlineKey: 'c:inl_' + h, uniqBase, inlineText: subText, M: M_combined, colorHex: colHex });
+          instances.push({ id: '__inl_' + h, inlineKey: 'c:inl_' + h, uniqBase, inlineText: subText, M: M_combined, colorHex: colHex, colorTrans: colTrans });
           continue;
         }
         if (lowerRef.startsWith('s/') || lowerRef.includes('/s/') || lowerRef.startsWith('p/')) { skippedSubparts++; continue; }
         const id = baseLower.replace(/\.(dat|ldr|mpd)$/i, '');
         if (!id) continue;
-        instances.push({ id, M: M_combined, colorHex: colHex });
+        instances.push({ id, M: M_combined, colorHex: colHex, colorTrans: colTrans });
       } else if (lowerRef.length) {
         skippedSubparts++;
       }
@@ -5446,7 +5844,7 @@ async function importLdrTextFiles(files) {
     const ny = Math.max(0, Math.round(ty / PLATE_H));
     newBricks.push({
       uid: uidCounter++, partKey: pk, x: nx, y: ny, z: nz, rot: 0,
-      color: inst.colorHex, step: 1, m4
+      color: inst.colorHex, trans: !!inst.colorTrans, step: 1, m4
     });
   }
 
@@ -5959,7 +6357,7 @@ Object.assign(window.BRICKLAB_API, {
 });
 window.BRICKLAB_API._debugDrag = () => ({ isDraggingBrick, hasCandidate: !!dragCandidate, candUid: dragCandidate ? dragCandidate.uid : null, pendingDrag: pendingDrag ? { valid: pendingDrag.valid, techType: pendingDrag.techType, pos: [pendingDrag.m4[12], pendingDrag.m4[13], pendingDrag.m4[14]] } : null, ev: dragEventsDebug.slice(-12) });
 window.BRICKLAB_API._resetSnapSticky = () => { techSnapStickyPos = null; };
-window.BRICKLAB_VERSION = 'v11';
+window.BRICKLAB_VERSION = 'v12';
 Object.defineProperty(window.BRICKLAB_API, 'lastPagesHtml', { get: () => lastInstructionPagesHtml });
 
 Object.assign(window.BRICKLAB_API, {
