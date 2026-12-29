@@ -262,15 +262,19 @@
   .omr-thumb { position: relative; width: 100%; aspect-ratio: 3 / 2; background: #f7f8fa; border-bottom: 1px solid #eef1f5; }
   .omr-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
   .omr-code-badge { position: absolute; top: 7px; left: 7px; background: rgba(20,26,38,0.78); color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; letter-spacing: .2px; }
-  .omr-body { padding: 9px 10px 10px; }
-  .omr-title { font-size: 12.5px; font-weight: 700; color: #1b2432; line-height: 1.35; }
-  .omr-en { font-size: 10.5px; color: #7d8796; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .omr-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 10.5px; color: #566175; }
+  .omr-body { padding: 6px 9px 7px; }
+  .omr-title { font-size: 12px; font-weight: 700; color: #1b2432; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .omr-en { font-size: 10px; color: #7d8796; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .omr-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; font-size: 10px; color: #566175; }
   .omr-tag { background: #f2f5fa; color: #3b5bdb; font-weight: 600; padding: 1px 6px; border-radius: 5px; font-size: 10px; }
-  .omr-author { margin-top: 5px; font-size: 10px; color: #8b94a3; line-height: 1.35; }
-  .omr-actions { display: flex; gap: 6px; margin-top: 8px; }
-  .omr-actions button { flex: 1; padding: 5px 4px; font-size: 11px; font-weight: 600; }
-  .omr-sets-footer { margin-top: 10px; font-size: 10.5px; color: #7a8494; line-height: 1.55; background: #f7f8fa; border-radius: 8px; padding: 9px 10px; }
+  .omr-author { margin-top: 3px; font-size: 9.5px; color: #8b94a3; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .omr-code-badge { z-index: 2; }
+  .omr-pager { align-items: center; justify-content: space-between; gap: 4px; padding: 5px 10px; border-top: 1px solid #eef1f5; background: #fbfcfd; font-size: 10.5px; color: #4a5568; flex-shrink: 0; }
+  .omr-pager button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .omr-actions { display: flex; gap: 6px; margin-top: 5px; }
+  .omr-actions button { flex: 1; padding: 4px 4px; font-size: 10.5px; font-weight: 600; }
+  .omr-sets-footer { margin-top: 0; font-size: 9.5px; color: #7a8494; line-height: 1.4; background: #f7f8fa; padding: 6px 9px; flex-shrink: 0; }
+  #leftCatChips { max-height: 86px; overflow-y: auto; }
   .omr-sets-footer a { color: #3b5bdb; text-decoration: none; word-break: break-all; }
   .kb-move-bar { position: absolute; bottom: 46px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 7px 12px; font-size: 11.5px; color: #2b3445; white-space: nowrap; z-index: 16; box-shadow: 0 6px 20px rgba(20,30,50,0.10); border: 1px solid rgba(214,220,232,0.9); }
   .kb-move-bar kbd { background: #eef2f7; border: 1px solid #d5dce8; border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; font-family: inherit; font-size: 10.5px; font-weight: 700; margin: 0 1px; }
@@ -430,9 +434,14 @@
             <button class="btn btn-sm" id="btnLoadLdrawId">加载</button>
           </div>
         </div>
+        <div class="omr-pager" id="omrPager" style="display:none">
+          <button class="btn btn-sm" id="omrPrev" type="button">‹ 上一页</button>
+          <span id="omrPageInfo">第 1/1 页</span>
+          <button class="btn btn-sm" id="omrNext" type="button">下一页 ›</button>
+        </div>
         <div class="omr-sets-footer" id="omrSetsFooter" style="display:none">
-          <b>官方套装开源复刻库（LDraw OMR）</b><br>
-          来自 <a href="https://library.ldraw.org/omr" target="_blank" rel="noopener">library.ldraw.org/omr</a> 玩家复刻的官方套装模型，作者以 CC BY 4.0 开源授权分享（已标注原作者）。积木由内置库 + LDraw 在线零件库自动拼装，极个别绝版印刷件可能缺失。
+          <b>官方套装全量开源复刻库（共 1501 款 LDraw OMR 模型）</b><br>
+          收录 <a href="https://library.ldraw.org/omr" target="_blank" rel="noopener">library.ldraw.org/omr</a> 上所有可下载的玩家开源复刻套装（同一套装可能有多个玩家版本）。模型按 gzip 分片按需下载，作者以 CC BY 4.0 授权分享（已标注作者）。部分冷门绝版零件若 LDraw 库未收录会略过并显示实际载入比例。
         </div>
       </aside>
 
@@ -678,6 +687,7 @@
 </div>
 <div id="printRoot"></div>
 
+<script src="omr-index.js" onerror="window.__OMR_IDX_ERR=1"></script>
 <script src="sets-data.js"></script>
 <script type="importmap">
 {
@@ -837,7 +847,7 @@ const EMPTY_PART_URL = 'data:text/plain;base64,' + btoa('0 Missing part\n');
 let netActive = 0;
 const netWaiters = [];
 async function withNetPool(fn) {
-  if (netActive >= 8) await new Promise(r => netWaiters.push(r));
+  if (netActive >= 24) await new Promise(r => netWaiters.push(r));
   netActive++;
   try { return await fn(); } finally {
     netActive--;
@@ -886,9 +896,9 @@ async function fetchLdrawFileFromWeb(refRaw) {
   for (const c of cands) {
     const url = LDRAW_BASE + c.split('/').map(encodeURIComponent).join('/');
     const ok = await withNetPool(async () => {
-      for (let attempt = 0; attempt < 3; attempt++) {
+      for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+          const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
           if (res.status === 404) return '404';
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const txt = await res.text();
@@ -1162,16 +1172,18 @@ const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 const scene = new THREE.Scene();
 scene.environment = envTex;
 
-const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 15000);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.15, 60000);
 scene.fog = new THREE.Fog(0xeef1f6, 400, 1200);
 camera.position.set(26, 24, 30);
 
 const controls = new OrbitControls(camera, glCanvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.1;
-controls.minDistance = 3;
-controls.maxDistance = 2000;
-controls.maxPolarAngle = Math.PI * 0.46; // keep >= ~7 deg above horizon to avoid texture moire
+controls.minDistance = 0.5;
+controls.maxDistance = 6000;
+controls.maxPolarAngle = Math.PI;
+controls.minPolarAngle = 0;
+controls.screenSpacePanning = true;
 controls.target.set(0, 2, 0);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0xc8d2de, 0.46));
@@ -1428,7 +1440,7 @@ scene.add(dragGhostMesh);
 
 let selBox = null;
 function clearSelBox() {
-  if (selBox) { scene.remove(selBox); selBox.geometry.dispose(); selBox.material.dispose(); selBox = null; }
+  if (selBox) { scene.remove(selBox); if (selBox.geometry) selBox.geometry.dispose(); if (selBox.material) selBox.material.dispose(); selBox = null; }
 }
 
 const state = {
@@ -1532,21 +1544,331 @@ function detectPinHolesOnGeo(p) {
   return out;
 }
 
+// ================= V11 Typed Tech Features (index-aware closed cross-section loop profiling) =================
+function techLocalFromWUV(w, u, v, a) {
+  const uA = a === 0 ? 1 : 0, vA = a === 2 ? 1 : 2;
+  const g = [0, 0, 0];
+  g[a] = w; g[uA] = u; g[vA] = v;
+  return new THREE.Vector3(g[0], g[1], g[2]);
+}
+function getTechTD(p) {
+  if (p._techTD) return p._techTD;
+  const geo = p.geometry;
+  const vArr = geo.attributes.position.array;
+  const idx = geo.index ? geo.index.array : null;
+  const triCount = idx ? idx.length / 3 : Math.floor(vArr.length / 9);
+  const pos = new Float32Array(triCount * 9);
+  for (let ti = 0; ti < triCount; ti++) {
+    for (let k = 0; k < 3; k++) {
+      const vi = (idx ? idx[ti * 3 + k] : ti * 3 + k) * 3;
+      const o = ti * 9 + k * 3;
+      pos[o] = vArr[vi]; pos[o + 1] = vArr[vi + 1]; pos[o + 2] = vArr[vi + 2];
+    }
+  }
+  const mins = [Infinity, Infinity, Infinity], maxs = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 3) {
+    for (let a = 0; a < 3; a++) { const v = pos[i + a]; if (v < mins[a]) mins[a] = v; if (v > maxs[a]) maxs[a] = v; }
+  }
+  const buckets = [[], [], []];
+  for (let a = 0; a < 3; a++) {
+    const nb = Math.ceil((maxs[a] - mins[a]) / 0.1) + 2;
+    buckets[a] = new Array(nb);
+    for (let i = 0; i < nb; i++) buckets[a][i] = [];
+  }
+  for (let ti = 0; ti < triCount; ti++) {
+    const b = ti * 9;
+    for (let a = 0; a < 3; a++) {
+      const lo = Math.max(0, Math.floor((Math.min(pos[b + a], pos[b + 3 + a], pos[b + 6 + a]) - mins[a]) / 0.1));
+      const hi = Math.min(buckets[a].length - 1, Math.floor((Math.max(pos[b + a], pos[b + 3 + a], pos[b + 6 + a]) - mins[a]) / 0.1));
+      for (let k = lo; k <= hi; k++) buckets[a][k].push(ti);
+    }
+  }
+  p._techTD = { pos, triCount, mins, maxs, buckets };
+  return p._techTD;
+}
+function techSliceSegsAt(p, a, w) {
+  const td = getTechTD(p);
+  const bi = Math.floor((w - td.mins[a]) / 0.1);
+  if (bi < 0 || bi >= td.buckets[a].length) return [];
+  const tris = td.buckets[a][bi];
+  const uA = a === 0 ? 1 : 0, vA = a === 2 ? 1 : 2;
+  const pos = td.pos, segs = [];
+  for (let ti = 0; ti < tris.length; ti++) {
+    const b = tris[ti] * 9;
+    const w0 = pos[b + a] - w, w1 = pos[b + 3 + a] - w, w2 = pos[b + 6 + a] - w;
+    if ((w0 < 0 && w1 < 0 && w2 < 0) || (w0 >= 0 && w1 >= 0 && w2 >= 0)) continue;
+    let u0 = 0, v0 = 0, u1 = 0, v1 = 0, np = 0;
+    const ea = [b, b + 3, w0, w1], eb = [b + 3, b + 6, w1, w2], ec = [b, b + 6, w0, w2];
+    const edges = [ea, eb, ec];
+    for (let e = 0; e < 3; e++) {
+      const wa = edges[e][2], wb = edges[e][3];
+      if ((wa < 0 && wb >= 0) || (wb < 0 && wa >= 0)) {
+        const t = -wa / (wb - wa);
+        const uu = pos[edges[e][0] + uA] + (pos[edges[e][1] + uA] - pos[edges[e][0] + uA]) * t;
+        const vv = pos[edges[e][0] + vA] + (pos[edges[e][1] + vA] - pos[edges[e][0] + vA]) * t;
+        if (np === 0) { u0 = uu; v0 = vv; } else { u1 = uu; v1 = vv; }
+        np++;
+        if (np > 2) break;
+      }
+    }
+    if (np >= 2) {
+      const dx = u1 - u0, dy = v1 - v0;
+      if (dx * dx + dy * dy > 1e-8) segs.push(u0, v0, u1, v1);
+    }
+  }
+  return segs;
+}
+function computeSliceProfiles(p, a, w) {
+  const segs = techSliceSegsAt(p, a, w);
+  const n = segs.length / 4;
+  if (n < 8) return { holes: [], shafts: [], collars: [], profiles: [] };
+  const parent = new Int32Array(n);
+  for (let i = 0; i < n; i++) parent[i] = i;
+  const find = (x) => { let r = x; while (parent[r] !== r) r = parent[r]; while (parent[x] !== r) { const nx = parent[x]; parent[x] = r; x = nx; } return r; };
+  const grid = new Map();
+  const cell = 0.015;
+  for (let i = 0; i < n; i++) {
+    const pts = [[segs[i * 4], segs[i * 4 + 1]], [segs[i * 4 + 2], segs[i * 4 + 3]]];
+    for (const pt of pts) {
+      const gx = Math.floor(pt[0] / cell), gy = Math.floor(pt[1] / cell);
+      for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+        const arr = grid.get((gx + dx) * 100003 + (gy + dy));
+        if (!arr) continue;
+        for (let q = 0; q < arr.length; q++) {
+          const rec = arr[q];
+          if (Math.hypot(rec[0] - pt[0], rec[1] - pt[1]) < 0.011) { const ra = find(i), rb = find(rec[2]); if (ra !== rb) parent[ra] = rb; }
+        }
+      }
+      const k = gx * 100003 + gy;
+      if (!grid.has(k)) grid.set(k, []);
+      grid.get(k).push([pt[0], pt[1], i]);
+    }
+  }
+  const groups = new Map();
+  for (let i = 0; i < n; i++) { const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(i); }
+  const comps = [];
+  for (const idxs of groups.values()) {
+    if (idxs.length < 6) continue;
+    let uMin = 1e9, uMax = -1e9, vMin = 1e9, vMax = -1e9;
+    for (const i of idxs) {
+      const u0 = segs[i * 4], v0 = segs[i * 4 + 1], u1 = segs[i * 4 + 2], v1 = segs[i * 4 + 3];
+      if (u0 < uMin) uMin = u0; if (u0 > uMax) uMax = u0;
+      if (u1 < uMin) uMin = u1; if (u1 > uMax) uMax = u1;
+      if (v0 < vMin) vMin = v0; if (v0 > vMax) vMax = v0;
+      if (v1 < vMin) vMin = v1; if (v1 > vMax) vMax = v1;
+    }
+    const su = uMax - uMin, sv = vMax - vMin, cu = (uMin + uMax) / 2, cv = (vMin + vMax) / 2;
+    let rMin = 1e9, rMax = 0, rIn = 0, rCnt = 0;
+    for (const i of idxs) {
+      const us = [segs[i * 4], segs[i * 4 + 2]], vs = [segs[i * 4 + 1], segs[i * 4 + 3]];
+      for (let k = 0; k < 2; k++) {
+        const r = Math.hypot(us[k] - cu, vs[k] - cv);
+        if (r < rMin) rMin = r; if (r > rMax) rMax = r;
+        if (r < 0.23) rIn++;
+        rCnt++;
+      }
+    }
+    comps.push({ idxs, su, sv, cu, cv, rMin, rMax, rIn, uMin, uMax, vMin, vMax });
+  }
+  // Reconstruct slotted pin / slotted collar cross-sections split into two symmetric C-shell loops
+  const pairedShell = new Set();
+  for (let i = 0; i < comps.length; i++) {
+    const c1 = comps[i];
+    if (pairedShell.has(i)) continue;
+    for (let j = i + 1; j < comps.length; j++) {
+      const c2 = comps[j];
+      if (pairedShell.has(j)) continue;
+      const s1 = Math.min(c1.su, c1.sv), l1 = Math.max(c1.su, c1.sv);
+      const s2 = Math.min(c2.su, c2.sv), l2 = Math.max(c2.su, c2.sv);
+      if (l1 < 0.5 || l1 > 0.88 || l2 < 0.5 || l2 > 0.88 || s1 < 0.14 || s1 > 0.4 || s2 < 0.14 || s2 > 0.4) continue;
+      if (Math.abs(l1 - l2) > 0.12 || Math.abs(s1 - s2) > 0.1) continue;
+      const c1LongU = c1.su >= c1.sv, c2LongU = c2.su >= c2.sv;
+      if (c1LongU !== c2LongU) continue;
+      const majorOff = c1LongU ? Math.abs(c1.cu - c2.cu) : Math.abs(c1.cv - c2.cv);
+      const minorOff = c1LongU ? Math.abs(c1.cv - c2.cv) : Math.abs(c1.cu - c2.cu);
+      if (majorOff > 0.08 || minorOff < 0.27 || minorOff > 0.6) continue;
+      const midU = (c1.cu + c2.cu) / 2, midV = (c1.cv + c2.cv) / 2;
+      const spanMajor = (l1 + l2) / 2, spanMinorTotal = (s1 + s2) / 2 + minorOff;
+      if (spanMinorTotal < 0.5) continue;
+      // Must be two separated shells with gap in between (midpoint not deep inside c1/c2 bboxes along minor)
+      const alongMinorMidOffset = minorOff / 2;
+      const innerHalfThickness = s1 / 2;
+      if (innerHalfThickness >= alongMinorMidOffset - 0.02) continue;
+      pairedShell.add(i); pairedShell.add(j);
+      if (spanMajor >= 0.72 && spanMinorTotal >= 0.68) {
+        comps.push({ idxs: [], su: spanMajor, sv: spanMinorTotal, cu: midU, cv: midV, rMin: 0.38, rMax: 0.4, rIn: 0, syntheticCollar: true });
+      } else if (spanMajor >= 0.51 && spanMinorTotal >= 0.5) {
+        comps.push({ idxs: [], su: spanMajor, sv: spanMinorTotal, cu: midU, cv: midV, rMin: 0.295, rMax: 0.3, rIn: 0, syntheticShaft: true });
+      }
+      break;
+    }
+  }
+  const smalls = comps.filter(c => c.su >= 0.51 && c.su <= 0.69 && c.sv >= 0.51 && c.sv <= 0.69 && Math.max(c.su, c.sv) / Math.min(c.su, c.sv) <= 1.14);
+  const outers = comps.filter(c => Math.min(c.su, c.sv) >= 0.7 && c.idxs.length >= 8);
+  const tubes = comps.filter(c => c.su >= 0.34 && c.su <= 0.46 && c.sv >= 0.34 && c.sv <= 0.46);
+  const pointInComp = (u, v, comp) => {
+    let hits = 0;
+    for (const i of comp.idxs) {
+      const u0 = segs[i * 4], v0 = segs[i * 4 + 1], u1 = segs[i * 4 + 2], v1 = segs[i * 4 + 3];
+      if ((v0 > v) !== (v1 > v)) { const ux = u0 + (v - v0) * (u1 - u0) / (v1 - v0); if (ux > u) hits++; }
+    }
+    return (hits & 1) === 1;
+  };
+  const holes = [], shafts = [], collars = [];
+  for (const c of smalls) {
+    if (c.syntheticShaft) { shafts.push({ u: c.cu, v: c.cv, pType: 'round' }); continue; }
+    const hasTube = tubes.some(t => Math.hypot(t.cu - c.cu, t.cv - c.cv) < 0.08);
+    const enclosed = outers.some(o => o !== c && pointInComp(c.cu, c.cv, o));
+    let pType = null;
+    if (c.rMin >= 0.26 && c.rMax <= 0.34 && c.rIn === 0) pType = 'round';
+    else if (!hasTube && c.rMin >= 0.125 && c.rMin <= 0.225 && c.rIn >= 4 && c.rMax >= 0.26 && c.rMax <= 0.34) pType = 'cross';
+    if (!pType) continue;
+    const rec = { u: c.cu, v: c.cv, pType };
+    if (hasTube) { if (!enclosed) shafts.push(rec); }
+    else if (enclosed) holes.push(rec);
+    else shafts.push(rec);
+  }
+  for (const c of comps) {
+    if (c.syntheticCollar) { collars.push({ u: c.cu, v: c.cv }); continue; }
+    if (c.syntheticShaft) continue;
+    if (c.su >= 0.68 && c.su <= 0.92 && c.sv >= 0.68 && c.sv <= 0.92 && Math.max(c.su, c.sv) / Math.min(c.su, c.sv) <= 1.12 && c.rMin >= 0.3 && c.rMax <= 0.48) {
+      collars.push({ u: c.cu, v: c.cv });
+    }
+  }
+  return { holes, shafts, collars };
+}
+function chainFeatureRuns(slices, keyName, step) {
+  const runs = [];
+  const maxGapW = Math.max(0.14, step * 2.5);
+  for (let k = 0; k < slices.length; k++) {
+    const w = slices[k].w, items = slices[k][keyName] || [];
+    const usedRun = new Set();
+    for (const it of items) {
+      let best = null, bestD = 1e9;
+      for (const r of runs) {
+        if (usedRun.has(r)) continue;
+        if (r.type !== it.pType && keyName !== 'collars') continue;
+        if (w - r.wLast > maxGapW || w - r.wLast <= 0) continue;
+        const d = Math.hypot(r.lastU - it.u, r.lastV - it.v);
+        if (d < 0.085 && d < bestD) { best = r; bestD = d; }
+      }
+      if (best) {
+        usedRun.add(best);
+        best.wLast = w; best.nSlices++; best.sumU += it.u; best.sumV += it.v; best.lastU = it.u; best.lastV = it.v;
+      } else {
+        const r = { type: keyName === 'collars' ? 'collar' : it.pType, wFirst: w, wLast: w, nSlices: 1, sumU: it.u, sumV: it.v, lastU: it.u, lastV: it.v };
+        runs.push(r); usedRun.add(r);
+      }
+    }
+  }
+  for (const r of runs) {
+    r.u = r.sumU / r.nSlices; r.v = r.sumV / r.nSlices;
+    r.spanW = r.wLast - r.wFirst + step;
+    r.wMid = (r.wFirst + r.wLast) / 2;
+  }
+  return runs;
+}
+function computeTypedTechFeatures(p) {
+  const td = getTechTD(p);
+  const holes = [], shafts = [];
+  for (let a = 0; a < 3; a++) {
+    const wMin = td.mins[a], wMax = td.maxs[a];
+    const totalSpan = wMax - wMin;
+    if (totalSpan < 0.25) continue;
+    const step = totalSpan <= 9 ? 0.05 : (totalSpan <= 26 ? 0.1 : 0.2);
+    const slices = [];
+    for (let w = wMin + step / 2; w <= wMax - step / 2 + 1e-6; w += step) {
+      const ww = Math.round(w * 10000) / 10000;
+      const pr = computeSliceProfiles(p, a, ww);
+      slices.push({ w: ww, holes: pr.holes, shafts: pr.shafts, collars: pr.collars });
+    }
+    const dAx = new THREE.Vector3(); dAx.setComponent(a, 1);
+    const holeRuns = chainFeatureRuns(slices, 'holes', step).filter(r => r.spanW >= 0.24 && r.nSlices >= (step <= 0.05 ? 4 : 3));
+    const shaftRuns = chainFeatureRuns(slices, 'shafts', step).filter(r => r.spanW >= 0.25 && r.nSlices >= (step <= 0.05 ? 4 : 3));
+    const collarRuns = chainFeatureRuns(slices, 'collars', step).filter(r => r.spanW >= 0.07 && r.spanW <= 0.5);
+
+    // Holes: exact center from mean loop center across bore run
+    for (const hr of holeRuns) {
+      const c = techLocalFromWUV(hr.wMid, hr.u, hr.v, a);
+      const holeType = hr.type === 'cross' ? 'cross' : 'round';
+      const half = Math.max(0.2, hr.spanW / 2 + 0.06);
+      if (holes.some(h => Math.abs(h.d.dot(dAx)) > 0.9 && h.c.distanceTo(c) < 0.3)) continue;
+      holes.push({ kind: 'hole', c, d: dAx.clone(), holeType, half, runLen: hr.spanW });
+    }
+
+    // Collar-flanked shaft legs: collar center c, leg-pointing direction d, exact collar half thickness
+    const usedLegRuns = new Set();
+    for (const cr of collarRuns) {
+      const colHalf = Math.min(0.2, Math.max(0.06, cr.spanW / 2));
+      for (const side of [-1, 1]) {
+        let bestLeg = null, bestD = 1e9;
+        for (const lr of shaftRuns) {
+          const perp = Math.hypot(lr.u - cr.u, lr.v - cr.v);
+          if (perp > 0.09) continue;
+          const onSide = side < 0 ? lr.wMid < cr.wMid : lr.wMid > cr.wMid;
+          if (!onSide) continue;
+          // leg run must be adjacent to collar (closest edge within 0.3)
+          const edgeGap = side < 0 ? (cr.wMid - cr.spanW / 2 - lr.wLast) : (lr.wFirst - (cr.wMid + cr.spanW / 2));
+          if (edgeGap > 0.3 || edgeGap < -0.25) continue;
+          const dScore = Math.abs(lr.wMid - cr.wMid) + perp * 3;
+          if (dScore < bestD) { bestD = dScore; bestLeg = lr; }
+        }
+        if (!bestLeg) continue;
+        usedLegRuns.add(bestLeg);
+        const dir = new THREE.Vector3(); dir.setComponent(a, side);
+        shafts.push({ kind: 'shaft', c: techLocalFromWUV(cr.wMid, cr.u, cr.v, a), d: dir, colHalf, shaftType: bestLeg.type === 'cross' ? 'axle' : 'pin' });
+      }
+    }
+    // Collarless shafts (bare axles / notched axles / solid rods): merge collinear runs across notches, then sample along axis
+    const freeRuns = shaftRuns.filter(lr => !usedLegRuns.has(lr) && lr.spanW >= 0.2).sort((x, y) => x.wMid - y.wMid);
+    const merged = [];
+    for (const lr of freeRuns) {
+      const m = merged.find(mm => mm.type === lr.type && Math.hypot(mm.u - lr.u, mm.v - lr.v) < 0.07 && (lr.wFirst - step / 2 - mm.wEnd) <= 0.32);
+      if (m) { m.wEnd = Math.max(m.wEnd, lr.wLast + step / 2); m.w0 += lr.u * lr.nSlices; m.v0 += lr.v * lr.nSlices; m.cnt += lr.nSlices; }
+      else merged.push({ type: lr.type, wStart: lr.wFirst - step / 2, wEnd: lr.wLast + step / 2, u: lr.u, v: lr.v, w0: lr.u * lr.nSlices, v0: lr.v * lr.nSlices, cnt: lr.nSlices });
+    }
+    for (const m of merged) {
+      m.u = m.w0 / m.cnt; m.v = m.v0 / m.cnt;
+      const L = m.wEnd - m.wStart;
+      if (L < 0.4) continue;
+      const fracs = L >= 2.6 ? [0.2, 0.5, 0.8] : [0.25, 0.75];
+      for (const frac of fracs) {
+        const ww = m.wStart + L * frac;
+        const c = techLocalFromWUV(ww, m.u, m.v, a);
+        const dir = new THREE.Vector3(); dir.setComponent(a, 1);
+        shafts.push({ kind: 'shaft', c, d: dir, colHalf: 0, shaftType: m.type === 'cross' ? 'axle' : 'pin', shaftHalfLen: L / 2 });
+      }
+    }
+  }
+  // Prune false holes coaxial with own shafts (hollow pin inner bores etc.)
+  const nonSleeveShafts = shafts.filter(sf => sf.shaftType !== 'sleeve');
+  const cleanHoles = holes.filter(h => {
+    for (const sf of nonSleeveShafts) {
+      if (Math.abs(sf.d.dot(h.d)) > 0.9) {
+        const rel = h.c.clone().sub(sf.c);
+        const perp = rel.sub(sf.d.clone().multiplyScalar(rel.dot(sf.d))).length();
+        if (perp < 0.12) return false;
+      }
+    }
+    return true;
+  });
+  // Sleeves (axle bush outer barrel fits pin holes while inner cross hole stays a cross hole)
+  for (const h of cleanHoles.slice()) {
+    if (!/bush/i.test(p.en || '')) continue;
+    shafts.push({ kind: 'shaft', c: h.c.clone(), d: h.d.clone(), colHalf: 0, shaftType: 'sleeve' });
+  }
+  return { holes: cleanHoles, shafts };
+}
+
 function ensureTechMeta(p) {
-  if (!p || p._techReady || !p.geometry) return p;
+  if (p._techReady) return p;
   p._techReady = true;
+  p.geoSize = { x: 0, y: 0, z: 0 };
+  if (!p || !p.geometry) { p.techFeatures = p && p.techFeatures || []; return p; }
   p.geometry.computeBoundingBox();
   const bb = p.geometry.boundingBox;
   const sizeX = bb.max.x - bb.min.x, sizeY = bb.max.y - bb.min.y, sizeZ = bb.max.z - bb.min.z;
   p.geoSize = { x: sizeX, y: sizeY, z: sizeZ };
-  const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2, mny = bb.min.y;
-  const rawHoles = detectPinHolesOnGeo(p);
-  const feats = [];
-  for (const h of rawHoles) {
-    if (h.axis === 'x') feats.push({ c: new THREE.Vector3((h.w0 + h.w1) / 2 - cx, h.u - mny, h.v - cz), d: new THREE.Vector3(1, 0, 0), half: (h.w1 - h.w0) / 2, kind: 'hole' });
-    else if (h.axis === 'y') feats.push({ c: new THREE.Vector3(h.u - cx, (h.w0 + h.w1) / 2 - mny, h.v - cz), d: new THREE.Vector3(0, 1, 0), half: (h.w1 - h.w0) / 2, kind: 'hole' });
-    else feats.push({ c: new THREE.Vector3(h.u - cx, h.v - mny, (h.w0 + h.w1) / 2 - cz), d: new THREE.Vector3(0, 0, 1), half: (h.w1 - h.w0) / 2, kind: 'hole' });
-  }
   const en = p.en || '', zh = p.zh || '';
   p.isGear = ((/gear/i.test(en) && !/rack|worm/i.test(en)) || (zh.includes('齿轮') && !zh.includes('齿条')));
   if (p.isGear) {
@@ -1560,49 +1882,34 @@ function ensureTechMeta(p) {
     p.gearThick = axis === 'x' ? sizeX : (axis === 'y' ? sizeY : sizeZ);
     const mTooth = en.match(/(\d+)\s*tooth/i) || zh.match(/(\d+)\s*齿/);
     p.gearToothCount = mTooth ? +mTooth[1] : Math.max(8, Math.round(p.gearPitchR * 16));
-    // Ensure a center hole feature exists along gear axis
-    const hasCenterHole = feats.some(f => Math.abs(f.c.x) < 0.15 && Math.abs(f.c.y - sizeY / 2) < 0.2 && Math.abs(f.c.z) < 0.15 && Math.abs(Math.abs(f.d.dot(p.gearAxisLocal)) - 1) < 0.05);
-    if (!hasCenterHole) {
-      feats.unshift({ c: p.gearCenterLocal.clone(), d: p.gearAxisLocal.clone(), half: p.gearThick / 2, kind: 'hole' });
-    }
   }
-  if (!feats.some(f => f.kind === 'shaft') && (/(axle|pin)/i.test(en) || /销|十字轴/.test(zh))) {
-    const posA = p.geometry.attributes.position;
-    const N = posA.count;
-    const axes = [{ i: 0, len: sizeX, min: bb.min.x, max: bb.max.x }, { i: 1, len: sizeY, min: bb.min.y, max: bb.max.y }, { i: 2, len: sizeZ, min: bb.min.z, max: bb.max.z }].sort((a, b) => b.len - a.len);
-    const a0 = axes[0].i;
-    const others = [0, 1, 2].filter(x => x !== a0);
-    const uIdx = others[0], vIdx = others[1];
-    const getC = (k, idx) => idx === 0 ? posA.getX(k) : (idx === 1 ? posA.getY(k) : posA.getZ(k));
-    const uB = axes.find(x => x.i === uIdx), vB = axes.find(x => x.i === vIdx);
-    const u0 = (uB.min + uB.max) / 2, v0 = (vB.min + vB.max) / 2;
-    let cu = u0, cv = v0;
-    // Collect outer flange ring vertices (pin collar outer radius ~0.40 > body 0.33) to get exact axis center & collar span
-    const outer = [];
-    for (let k = 0; k < N; k++) {
-      const u = getC(k, uIdx), v = getC(k, vIdx);
-      if (Math.sqrt((u - u0) * (u - u0) + (v - v0) * (v - v0)) > 0.355) outer.push([getC(k, a0), u, v]);
-    }
-    const isPinCollar = /pin/i.test(en) || /销/.test(zh);
-    const wMin = axes[0].min, wMax = axes[0].max;
-    let colHalf = 0, wCenter = (wMin + wMax) / 2;
-    if (outer.length >= 8) {
-      const ou = outer.reduce((acc, pt) => acc + pt[1], 0) / outer.length;
-      const ov = outer.reduce((acc, pt) => acc + pt[2], 0) / outer.length;
-      if (isPinCollar) { cu = ou; cv = ov; }
-      let cw0 = Infinity, cw1 = -Infinity;
-      for (const pt of outer) { if (pt[0] < cw0) cw0 = pt[0]; if (pt[0] > cw1) cw1 = pt[0]; }
-      const span = cw1 - cw0;
-      if (isPinCollar && span >= 0.05 && span <= 0.6) {
-        colHalf = Math.max(0.095, Math.min(0.25, span / 2));
-        wCenter = (cw0 + cw1) / 2;
-      }
-    }
-    const cLocal = [0, 0, 0];
-    cLocal[a0] = wCenter; cLocal[uIdx] = cu; cLocal[vIdx] = cv;
-    const dLocal = [0, 0, 0]; dLocal[a0] = 1;
-    feats.push({ c: new THREE.Vector3(cLocal[0], cLocal[1], cLocal[2]), d: new THREE.Vector3(dLocal[0], dLocal[1], dLocal[2]), half: (wMax - wMin) / 2, colHalf, kind: 'shaft' });
+  let feats = [];
+  try {
+    const { holes, shafts } = computeTypedTechFeatures(p);
+    feats = holes.concat(shafts);
+  } catch (e) {
+    console.warn('tech feature detect failed', p.id, e);
   }
+  if (p.isGear && p.gearCenterLocal && p.gearAxisLocal) {
+    const gc = p.gearCenterLocal, ga = p.gearAxisLocal.clone().normalize();
+    feats = feats.filter(f => {
+      if (f.kind !== 'hole') return true;
+      const rel = f.c.clone().sub(gc), perp = rel.clone().addScaledVector(ga, -rel.dot(ga)).length();
+      return perp > 0.24;
+    });
+    feats.push({ kind: 'hole', c: gc.clone(), d: ga, half: (p.gearThick || 0.5) / 2, holeType: 'cross' });
+  }
+  // Merge duplicate coaxial hole fragments (same bore split by counterbores)
+  const holesAll = feats.filter(f => f.kind === 'hole').sort((a, b) => (b.half || 0) - (a.half || 0));
+  const keepHoles = [];
+  for (const h of holesAll) {
+    const dup = keepHoles.some(k => k.holeType === h.holeType && Math.abs(k.d.dot(h.d)) > 0.95 && (() => {
+      const rel = h.c.clone().sub(k.c), ax = rel.dot(k.d), perp = rel.clone().addScaledVector(k.d, -ax).length();
+      return perp < 0.08 && Math.abs(ax) < Math.max(k.half || 0.3, h.half || 0.3) + 0.18;
+    })());
+    if (!dup) keepHoles.push(h);
+  }
+  feats = keepHoles.concat(feats.filter(f => f.kind !== 'hole'));
   p.techFeatures = feats;
   return p;
 }
@@ -1648,53 +1955,14 @@ function getGearWorldInfo(m4, p) {
 
 function isMatrixPlacementValid(m4, p, excludeUid = null, ignoreUids = null) {
   ensureTechMeta(p);
+  if (!p.geometry.boundingBox) p.geometry.computeBoundingBox();
   const candBox = p.geometry.boundingBox.clone().applyMatrix4(m4);
   if (state.baseSizeMode === 'bounded') {
     const half = state.baseSize / 2;
-    if (candBox.min.x < -half || candBox.min.z < -half || candBox.max.x > half || candBox.max.z > half) return false;
+    if (candBox.min.x < -half - 0.05 || candBox.min.z < -half - 0.05 || candBox.max.x > half + 0.05 || candBox.max.z > half + 0.05) return false;
   }
-  const candGear = getGearWorldInfo(m4, p);
-  const m4Q = (() => { const q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(); m4.decompose(pos, q, sc); return q; })();
-  const candShafts = (p.techFeatures || []).filter(f => f.kind === 'shaft').map(f => ({
-    c: f.c.clone().applyMatrix4(m4), d: f.d.clone().applyQuaternion(m4Q).normalize()
-  }));
-  const eps = 0.04;
-  for (const b of visibleBricksList()) {
-    if (excludeUid !== null && b.uid === excludeUid) continue;
-    if (ignoreUids && ignoreUids.has(b.uid)) continue;
-    const pb = PARTS.get(b.partKey);
-    if (!pb) continue;
-    const bb = getPartWorldBox(b);
-    if (!bb) continue;
-    // Coaxial shaft-in-hole exemption: pins/axles may pass through aligned holes of this part
-    if (candShafts.length && pb.techFeatures && pb.techFeatures.some(f => f.kind === 'hole')) {
-      const mB = new THREE.Matrix4(); getBrickMatrixWorld(b, mB);
-      const qB = new THREE.Quaternion(), posB = new THREE.Vector3(), scB = new THREE.Vector3(); mB.decompose(posB, qB, scB);
-      const worldHoles = pb.techFeatures.filter(f => f.kind === 'hole').map(f => ({ c: f.c.clone().applyMatrix4(mB), d: f.d.clone().applyQuaternion(qB).normalize() }));
-      const passesThroughHole = candShafts.some(cs => worldHoles.some(wh => {
-        if (Math.abs(cs.d.dot(wh.d)) < 0.96) return false;
-        const w = new THREE.Vector3().subVectors(cs.c, wh.c);
-        const perp = w.clone().addScaledVector(wh.d, -w.dot(wh.d));
-        return perp.length() < 0.14;
-      }));
-      if (passesThroughHole) continue;
-    }
-    // Shrink boxes slightly so touching faces never count as overlap
-    if (candBox.max.x - eps <= bb.min.x || candBox.min.x + eps >= bb.max.x ||
-        candBox.max.z - eps <= bb.min.z || candBox.min.z + eps >= bb.max.z ||
-        candBox.max.y - eps <= bb.min.y || candBox.min.y + eps >= bb.max.y) continue;
-    // Gear-to-gear interlocking teeth exemption: if parallel and coplanar enough, use inner root circles
-    if (candGear && ensureTechMeta(pb).isGear) {
-      const bg = getGearWorldInfo(new THREE.Matrix4().fromArray(b.m4 || buildLatticeM4(b)), pb);
-      const dotA = Math.abs(candGear.axis.dot(bg.axis));
-      const delta = new THREE.Vector3().subVectors(bg.center, candGear.center);
-      const planeOff = Math.abs(delta.dot(candGear.axis));
-      if (dotA > 0.92 && planeOff < Math.max(candGear.thick, bg.thick) * 0.75) {
-        if (delta.length() >= (candGear.innerR + bg.innerR) * 0.95) continue; // teeth can mesh freely
-      }
-    }
-    return false;
-  }
+  if (state.baseSizeMode !== 'none' && candBox.min.y < -1.2) return false;
+  // No generic AABB overlap veto: LDraw tight-fit and angled model AABBs overlap 98% of valid connections.
   return true;
 }
 
@@ -1743,45 +2011,66 @@ function pointToRayDist(pt, ray) {
   return pt.distanceTo(closest);
 }
 
+let techSnapStickyPos = null, techSnapStickyTime = 0;
+function typeMatchShaftHole(st, holeType) {
+  if (!st || !holeType) return false;
+  if (holeType === 'cross') return st === 'axle' || st === 'both';
+  return st === 'pin' || st === 'sleeve' || st === 'both';
+}
+function alignCrossRoll(qCand, targetAxisDir, localAxisVec, refU, refV) {
+  // Rotate qCand about targetAxisDir so cross arm direction lines up modulo 90 degrees with hole cross arms
+  const arm = localAxisVec.clone().applyQuaternion(qCand);
+  arm.addScaledVector(targetAxisDir, -arm.dot(targetAxisDir));
+  if (arm.lengthSq() < 1e-6) return qCand;
+  arm.normalize();
+  const ang = Math.atan2(arm.dot(refV), arm.dot(refU));
+  const halfPi = Math.PI / 2;
+  const delta = ang - Math.round(ang / halfPi) * halfPi;
+  if (Math.abs(delta) > 1e-4) {
+    const qRoll = new THREE.Quaternion().setFromAxisAngle(targetAxisDir, -delta);
+    qCand.premultiply(qRoll);
+  }
+  return qCand;
+}
 function applyTechSnap(p, baseT, raycaster, hit, excludeUid = null, forceMode = false) {
   if (!p || !state.techSnap) return baseT;
   ensureTechMeta(p);
-  const cursorPt = (hit && hit.point) ? hit.point.clone() : new THREE.Vector3(baseT.centerX, (baseT.y || 0) * PLATE_H + 0.5, baseT.centerZ);
-  const isBase = !hit || !hit.object || hit.object === baseplate.box || hit.object.userData.kind === 'base';
-  const ignore = new Set();
-  const _visUids = new Set(visibleBricksList().map(x => x.uid));
-  // Bounding-box proximity rather than origin proximity so long beams don't lose nearby holes
+  const ray = raycaster || new THREE.Raycaster(camera.position.clone(), camera.getWorldDirection(new THREE.Vector3()));
+  const cursorPt = (hit && hit.point) ? hit.point.clone() : new THREE.Vector3(baseT.centerX || 0, (baseT.y || 0) * PLATE_H + 0.5, baseT.centerZ || 0);
+  const hitUid = hit && hit.object && hit.object.userData && typeof hit.object.userData.uid === 'number' ? hit.object.userData.uid : null;
+  const nearBase = new THREE.Vector3(baseT.centerX || 0, (baseT.y || 0) * PLATE_H + 0.5, baseT.centerZ || 0);
   const nearbyList = [];
+  const _visUidsOnce = new Set(visibleBricksList().map(x => x.uid));
   for (const b of state.bricks) {
-    if (!_visUids.has(b.uid) || b.uid === excludeUid) continue;
+    if (b.uid === excludeUid || !_visUidsOnce.has(b.uid)) continue;
     const wb = getPartWorldBox(b);
+    if (!wb) continue;
     const dBox = wb.distanceToPoint(cursorPt);
-    if (dBox < 16 || forceMode && wb.distanceToPoint(new THREE.Vector3(baseT.centerX, (baseT.y || 0) * PLATE_H + 0.5, baseT.centerZ)) < 9) {
-      nearbyList.push({ b, wb, dBox });
-    }
+    const dBase = forceMode ? wb.distanceToPoint(nearBase) : 99;
+    if (dBox < 14 || dBase < 9) nearbyList.push({ b, dBox: Math.min(dBox, dBase) });
   }
-  nearbyList.sort((a, b) => a.dBox - b.dBox);
-  const nearby = nearbyList.slice(0, 80).map(x => x.b);
+  const nearbyFiltered = nearbyList;
+  nearbyFiltered.sort((a, b) => (a.b.uid === hitUid ? -1 : 0) - (b.b.uid === hitUid ? -1 : 0) || a.dBox - b.dBox);
+  const nearby = nearbyFiltered.slice(0, 28).map(x => x.b);
 
-  const baseQuat = baseT.quat ? new THREE.Quaternion().fromArray(baseT.quat) : new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (baseT.rot || state.rot) * Math.PI / 2);
+  const M_base = baseT.m4 ? new THREE.Matrix4().fromArray(baseT.m4)
+    : new THREE.Matrix4().fromArray(buildLatticeM4({ x: baseT.x, y: baseT.y || 0, z: baseT.z, rot: baseT.rot || state.rot }));
+  const baseQuatReal = new THREE.Quaternion().setFromRotationMatrix(M_base);
 
-  // --- Gear-to-gear meshing ---
+  // --- Gear-to-gear meshing (preserved original geometry rule) ---
   if (p.isGear) {
-    ensureTechMeta(p);
     if (p.gearCenterLocal && p.gearAxisLocal) {
-      const baseM4 = baseT.m4 ? new THREE.Matrix4().fromArray(baseT.m4)
-        : new THREE.Matrix4().fromArray(buildLatticeM4({ x: baseT.x, y: baseT.y || 0, z: baseT.z, rot: baseT.rot || state.rot }));
-      const candG0 = getGearWorldInfo(baseM4, p);
+      const candG0 = getGearWorldInfo(M_base, p);
       if (candG0) {
-        const mQuat0 = new THREE.Quaternion().setFromRotationMatrix(baseM4);
-        const o0 = new THREE.Vector3(baseM4.elements[12], baseM4.elements[13], baseM4.elements[14]);
+        const mQuat0 = baseQuatReal;
+        const o0 = new THREE.Vector3(M_base.elements[12], M_base.elements[13], M_base.elements[14]);
         const centerOffset0 = candG0.center.clone().sub(o0);
         let best = null, bestScore = Infinity;
         for (const b of nearby) {
           const pb = PARTS.get(b.partKey);
-          if (!pb || !pb.isGear) continue;
+          if (!pb) continue;
           ensureTechMeta(pb);
-          if (!pb.gearCenterLocal || !pb.gearPitchR) continue;
+          if (!pb.isGear || !pb.gearCenterLocal || !pb.gearPitchR) continue;
           const mB = getBrickMatrixWorld(b, new THREE.Matrix4());
           const g = getGearWorldInfo(mB, pb);
           if (!g) continue;
@@ -1800,18 +2089,17 @@ function applyTechSnap(p, baseT, raycaster, hit, excludeUid = null, forceMode = 
             const newCenter = g.center.clone().addScaledVector(radial, centerDist);
             const partOrigin = newCenter.clone().sub(offNew);
             const m4 = new THREE.Matrix4().compose(partOrigin, qCand, new THREE.Vector3(1, 1, 1));
-            const dRayCenter = pointToRayDist(newCenter, raycaster.ray);
+            const dRayCenter = pointToRayDist(newCenter, ray.ray);
             if (!forceMode && dRayCenter > 8.0) continue;
             const score = forceMode ? newCenter.distanceTo(cursorPt) : dRayCenter;
             if (score >= bestScore) continue;
-            const ig = new Set([b.uid]);
-            if (!isMatrixPlacementValid(m4, p, excludeUid, ig)) continue;
+            if (!isMatrixPlacementValid(m4, p, excludeUid, null)) continue;
             bestScore = score;
             best = { m4, techHint: '齿轮中心距啮合 (' + centerDist.toFixed(2) + ')' };
           }
         }
         if (best) {
-          const m = best.m4, ew = baseT.ew, ed = baseT.ed;
+          const m = best.m4, ew = baseT.ew || 1, ed = baseT.ed || 1;
           const cx = m.elements[12], cy = m.elements[13], cz = m.elements[14];
           return Object.assign({}, baseT, {
             m4: m.elements.slice(), centerX: cx, centerZ: cz,
@@ -1823,110 +2111,120 @@ function applyTechSnap(p, baseT, raycaster, hit, excludeUid = null, forceMode = 
     }
   }
 
-  // --- Coaxial hole & pin/shaft alignment ---
-  if (p.techFeatures.length) {
-    // Local feature frames in base pose
+  // --- Typed coaxial hole & shaft alignment ---
+  if (p.techFeatures && p.techFeatures.length) {
     const wfs = [];
     for (const b of nearby) {
       const pb = PARTS.get(b.partKey);
-      if (!pb || !pb.techFeatures || !pb.techFeatures.length) continue;
+      if (!pb) continue;
+      if (!pb._techReady && b.uid !== hitUid) continue; // avoid main-thread burst; background prewarm fills rest
       ensureTechMeta(pb);
-      const qB = new THREE.Quaternion();
+      if (!pb.techFeatures || !pb.techFeatures.length) continue;
       const mB = getBrickMatrixWorld(b, new THREE.Matrix4());
-      mB.decompose(new THREE.Vector3(), qB, new THREE.Vector3());
+      const qB = new THREE.Quaternion().setFromRotationMatrix(mB);
+      // world basis perpendicular reference vectors from host part orientation (for cross 90-degree phase alignment)
+      const cols = [new THREE.Vector3(mB.elements[0], mB.elements[1], mB.elements[2]).normalize(), new THREE.Vector3(mB.elements[4], mB.elements[5], mB.elements[6]).normalize(), new THREE.Vector3(mB.elements[8], mB.elements[9], mB.elements[10]).normalize()];
       for (const f of pb.techFeatures) {
         if (f.kind !== 'hole' && f.kind !== 'shaft') continue;
         const cW = f.c.clone().applyMatrix4(mB);
         const dW = f.d.clone().transformDirection(mB).normalize();
-        const half = f.half || halfExtentAlongRot(pb, qB, dW);
-        wfs.push({ fW: f, cW, dW, half: (f.kind === 'hole' ? Math.min(half + 0.15, halfExtentAlongRot(pb, qB, dW)) : half), kind: f.kind, colHalf: f.colHalf || 0, ownerUid: b.uid, dRay: pointToRayDist(cW, raycaster.ray) });
+        const halfRaw = halfExtentAlongRot(pb, qB, dW);
+        let refU = cols.find(c => Math.abs(c.dot(dW)) < 0.3);
+        if (!refU) { refU = cols[0].clone().addScaledVector(dW, -cols[0].dot(dW)).normalize(); } else { refU = refU.clone(); }
+        const refV = new THREE.Vector3().crossVectors(dW, refU).normalize();
+        const half = f.kind === 'hole' ? Math.min(halfRaw, (f.half || 0.3) + 0.05) : (f.colHalf || 0);
+        wfs.push({
+          kind: f.kind, cW, dW, half, halfRaw, holeType: f.holeType || 'round', shaftType: f.shaftType || 'pin',
+          colHalf: f.colHalf || 0, shaftHalfLen: f.shaftHalfLen || 0.6, ownerUid: b.uid, refU, refV,
+          dRay: pointToRayDist(cW, ray.ray)
+        });
       }
     }
-    wfs.sort((a, b) => a.dRay - b.dRay);
-    let best = null, bestScore = Infinity;
-    const M_base = baseT.m4 ? new THREE.Matrix4().fromArray(baseT.m4) : new THREE.Matrix4().fromArray(buildLatticeM4({ x: baseT.x, y: baseT.y || 0, z: baseT.z, rot: baseT.rot || state.rot }));
-    const hasOwnShaft = p.techFeatures.some(f => f.kind === 'shaft');
+    // Build candidate list; if hovered brick has good matches, prioritize only those
+    const cands = [];
     for (const pf of p.techFeatures) {
       if (pf.kind !== 'hole' && pf.kind !== 'shaft') continue;
-      // A pin's tiny central longitudinal bore shouldn't snap onto other pins sideways as a primary behavior when it has a shaft
-      if (hasOwnShaft && pf.kind === 'hole' && /pin/i.test(p.en || '')) continue;
+      const localAfterBase = pf.d.clone().applyQuaternion(baseQuatReal).normalize();
       const featCurWorld = pf.c.clone().applyMatrix4(M_base);
-      const vRot = pf.d.clone().applyQuaternion(baseQuat).normalize();
       for (const wf of wfs) {
-        if (!forceMode && wf.dRay > 6.0) continue;
-        const alignDot = vRot.dot(wf.dW);
+        if (!forceMode && wf.dRay > 5.5) continue;
+        const isShaftInHole = pf.kind === 'shaft' && wf.kind === 'hole' && typeMatchShaftHole(pf.shaftType, wf.holeType);
+        const isHoleOnShaft = pf.kind === 'hole' && wf.kind === 'shaft' && typeMatchShaftHole(wf.shaftType, pf.holeType);
+        const isHoleStack = pf.kind === 'hole' && wf.kind === 'hole' && (pf.holeType || 'round') === (wf.holeType || 'round');
+        if (!isShaftInHole && !isHoleOnShaft && !isHoleStack) continue;
         for (const sgn of [1, -1]) {
-          // sgn = +1 keeps shaft forward along vRot pointing toward +dW? Compute qDelta so pf.d maps to wf.dW * sgn:
-          const localAfterBase = pf.d.clone().applyQuaternion(baseQuat);
           const targetAxisDir = wf.dW.clone().multiplyScalar(sgn);
-          const qDelta = new THREE.Quaternion().setFromUnitVectors(localAfterBase, targetAxisDir);
-          const qCand = qDelta.multiply(baseQuat);
-          const isInsert = (pf.kind === 'shaft' && wf.kind === 'hole') || (pf.kind === 'hole' && wf.kind === 'shaft');
-          const isHoleStack = (pf.kind === 'hole' && wf.kind === 'hole');
-          if (!isInsert && !isHoleStack) continue;
-          const localCenter = pf.c.clone();
-          let targetFeatCenter, techHint, techType;
-          const ignoreSet = new Set(ignore);
-          ignoreSet.add(wf.ownerUid);
-          if (isInsert) {
-            if (pf.kind === 'shaft' && pf.colHalf && pf.colHalf > 0.04) {
-              // Pin flange collar cannot enter hole (collar r=0.41 > hole r=0.30): collar inner face sits flush on outer mouth of hole
-              targetFeatCenter = wf.cW.clone().addScaledVector(wf.dW, -sgn * (wf.half + pf.colHalf));
-              techHint = '销肩贴合孔口 · 销腿同轴精准插入（不被孔壁排斥）';
-            } else if (pf.kind === 'shaft') {
-              targetFeatCenter = wf.cW.clone();
-              techHint = '十字轴/销已同轴精准插入孔中心';
+          const qCand = new THREE.Quaternion().setFromUnitVectors(localAfterBase, targetAxisDir).multiply(baseQuatReal);
+          // Cross-to-cross phase alignment modulo 90 deg so cross arms interlock cleanly
+          if ((isShaftInHole && pf.shaftType === 'axle' && wf.holeType === 'cross') || (isHoleOnShaft && pf.holeType === 'cross' && wf.shaftType === 'axle')) {
+            const localPerp = Math.abs(pf.d.x) < 0.5 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+            if (Math.abs(localPerp.dot(pf.d)) > 0.4) localPerp.set(0, 0, 1);
+            alignCrossRoll(qCand, targetAxisDir, localPerp, wf.refU, wf.refV);
+          }
+          let targetPos, techHint, techType;
+          if (isShaftInHole) {
+            if (pf.shaftType === 'sleeve' || !(pf.colHalf > 0.04)) {
+              // Bare shaft or sleeve: place collar/feature point on shaft center; for bare axle holes match cursor along hole center
+              targetPos = wf.cW.clone();
+              techHint = pf.shaftType === 'sleeve' ? '轴套已同轴对准圆销孔' : '十字轴/销杆已同轴对准孔位';
             } else {
-              targetFeatCenter = wf.cW.clone();
-              techHint = '孔位已对准十字轴/销轴并同轴套入';
-            }
-            // Also ignore coaxial stacked hole bricks along the pin path so pin passes freely through aligned bricks
-            for (const ow of wfs) {
-              if (ow.kind !== 'hole') continue;
-              const rel = ow.cW.clone().sub(wf.cW);
-              const along = Math.abs(rel.dot(wf.dW));
-              const perp = rel.clone().addScaledVector(wf.dW, -along).length();
-              if (perp < 0.14 && along < 3.5) ignoreSet.add(ow.ownerUid);
+              // pf.c is collar center, pf.d points from collar to leg tip (into hole). Shoulder rests flush on hole outer face.
+              targetPos = wf.cW.clone().addScaledVector(targetAxisDir, -(wf.half + pf.colHalf));
+              techHint = pf.shaftType === 'axle' ? '十字轴已对准十字孔 · 轴肩贴合孔口' : '圆销已同轴对准圆孔 · 销肩贴合孔口';
             }
             techType = 'pin-hole';
-          } else {
-            const halfNew = Math.min((pf.half || 0.5) + 0.15, halfExtentAlongRot(p, qCand, wf.dW));
-            targetFeatCenter = wf.cW.clone().addScaledVector(wf.dW, -sgn * (wf.half + halfNew));
-            techHint = '销孔砖面贴合 · 两孔同轴对齐';
-            techType = 'hole-stack';
-            for (const ow of wfs) {
-              if (ow.kind !== 'hole' || ow.ownerUid === wf.ownerUid) continue;
-              const rel = ow.cW.clone().sub(wf.cW);
-              const along = Math.abs(rel.dot(wf.dW));
-              const perp = rel.clone().addScaledVector(wf.dW, -along).length();
-              if (perp < 0.15 && Math.abs(along - (wf.half + (ow.half || 0.5))) < 0.25) ignoreSet.add(ow.ownerUid);
+          } else if (isHoleOnShaft) {
+            const halfNew = Math.min((pf.half || 0.3) + 0.05, halfExtentAlongRot(p, qCand, wf.dW));
+            if (wf.colHalf > 0.04) {
+              // Place hole on the shaft leg side of pin collar so hole inner face butts against collar face
+              const legDir = wf.dW.clone(); // wf.dW points from collar toward leg tip
+              // Ensure hole local pf.d maps to same sense as legDir for side consistency
+              targetPos = wf.cW.clone().addScaledVector(legDir, wf.colHalf + halfNew);
+            } else {
+              // Bare axle / sleeve: slide hole along shaft axis to the point closest to cursor
+              const t = cursorPt.clone().sub(wf.cW).dot(wf.dW);
+              const lim = Math.max(0.2, (wf.shaftHalfLen || 0.6) - halfNew * 0.6);
+              targetPos = wf.cW.clone().addScaledVector(wf.dW, Math.max(-lim, Math.min(lim, t)));
             }
+            techHint = wf.shaftType === 'axle' ? '十字孔已同轴套上十字轴' : (wf.shaftType === 'sleeve' ? '孔已对准轴套外筒' : '孔已同轴对准销杆');
+            techType = 'hole-on-shaft';
+          } else {
+            const halfNew = Math.min((pf.half || 0.3) + 0.05, halfExtentAlongRot(p, qCand, wf.dW));
+            targetPos = wf.cW.clone().addScaledVector(targetAxisDir, -(wf.half + halfNew));
+            techHint = '同类型销孔砖面贴合 · 两孔同轴对齐';
+            techType = 'hole-stack';
           }
-          // targetFeatCenter corresponds to localCenter rotated by qCand relative to part origin (local origin = 0,0,0 after normalization)
-          const offset = localCenter.clone().applyQuaternion(qCand);
-          const partOrigin = targetFeatCenter.clone().sub(offset);
+          const partOrigin = targetPos.clone().sub(pf.c.clone().applyQuaternion(qCand));
           const m4 = new THREE.Matrix4().compose(partOrigin, qCand, new THREE.Vector3(1, 1, 1));
-          const ok = isMatrixPlacementValid(m4, p, excludeUid, ignoreSet);
-          if (!ok) continue;
-          const dRayFeat = pointToRayDist(targetFeatCenter, raycaster.ray);
-          const flipAngle = 2 * Math.acos(Math.min(1, Math.abs(qDelta.w)));
-          const score = forceMode
-            ? featCurWorld.distanceTo(wf.cW) + (isInsert ? -0.25 : 0) + flipAngle * 0.35
-            : (dRayFeat * 0.6 + wf.dRay * 0.4) + (isHoleStack ? 0.35 : 0) + flipAngle * 0.12;
-          if (score >= bestScore) continue;
-          bestScore = score;
-          best = { m4, techHint, techType };
+          if (!isMatrixPlacementValid(m4, p, excludeUid, null)) continue;
+          const dRayFeat = pointToRayDist(targetPos, ray.ray);
+          const dCursor = targetPos.distanceTo(cursorPt);
+          const flipAngle = qCand.angleTo(baseQuatReal);
+          let score = dRayFeat * 0.85 + dCursor * 0.45 + featCurWorld.distanceTo(targetPos) * 0.25 + flipAngle * 0.9 + (isHoleStack ? 0.5 : -0.15);
+          const mBasePos = new THREE.Vector3(M_base.elements[12], M_base.elements[13], M_base.elements[14]);
+          score += partOrigin.distanceTo(mBasePos) * 0.3;
+          if (wf.ownerUid === hitUid) score -= 3.0;
+          if (techSnapStickyPos && (performance.now() - techSnapStickyTime) < 900 && targetPos.distanceTo(techSnapStickyPos) < 0.12) score -= 1.6;
+          cands.push({ m4, techHint, techType, targetPos, score, onHit: wf.ownerUid === hitUid, dRayFeat });
         }
       }
     }
+    let pool = cands;
+    if (!forceMode && hitUid !== null) {
+      const onHit = cands.filter(c => c.onHit && c.dRayFeat < 3.2);
+      if (onHit.length) pool = onHit;
+    }
+    pool.sort((a, b) => a.score - b.score);
+    const best = pool[0];
     if (best) {
+      techSnapStickyPos = best.targetPos.clone(); techSnapStickyTime = performance.now();
       const m = best.m4;
-      const ew = baseT.ew, ed = baseT.ed;
+      const ew = baseT.ew || 1, ed = baseT.ed || 1;
       const cx = m.elements[12], cy = m.elements[13], cz = m.elements[14];
       return Object.assign({}, baseT, {
         m4: m.elements.slice(), centerX: cx, centerZ: cz,
         x: Math.round(cx + state.baseSize / 2 - ew / 2), y: cy / PLATE_H, z: Math.round(cz + state.baseSize / 2 - ed / 2),
-        valid: true, techHint: best.techHint, techType: best.techType
+        valid: true, techHint: best.techHint, techType: best.techType, techSnapCenter: best.targetPos
       });
     }
   }
@@ -2009,9 +2307,28 @@ function updateSelectionBox() {
   if (state.selectedUid == null) return;
   const mesh = brickMeshes.get(state.selectedUid);
   if (!mesh) return;
-  selBox = new THREE.BoxHelper(mesh, 0xffa000);
-  selBox.material.depthTest = false;
-  selBox.renderOrder = 10;
+  const b = state.bricks.find(x => x.uid === state.selectedUid);
+  const partObj = b ? PARTS.get(b.partKey) : null;
+  const geo = (partObj && partObj.geometry) || mesh.geometry;
+  if (!geo.boundingBox) geo.computeBoundingBox();
+  const bb = geo.boundingBox, sz = new THREE.Vector3(), ctr = new THREE.Vector3();
+  bb.getSize(sz); bb.getCenter(ctr);
+  const bg = new THREE.BoxGeometry(sz.x + 0.035, sz.y + 0.035, sz.z + 0.035);
+  bg.translate(ctr.x, ctr.y, ctr.z);
+  const eg = new THREE.EdgesGeometry(bg);
+  bg.dispose();
+  const mat = new THREE.LineBasicMaterial({ color: 0xffa000, depthTest: false, transparent: true, opacity: 0.95 });
+  selBox = new THREE.LineSegments(eg, mat);
+  selBox.matrixAutoUpdate = false;
+  selBox.renderOrder = 20;
+  selBox.frustumCulled = false;
+  selBox.update = function() {
+    mesh.updateMatrixWorld(true);
+    selBox.matrix.copy(mesh.matrixWorld);
+    selBox.matrixWorld.copy(mesh.matrixWorld);
+    selBox.matrixWorldNeedsUpdate = true;
+  };
+  selBox.update();
   scene.add(selBox);
 }
 
@@ -2673,14 +2990,14 @@ function placeholderBrickSvg(color = '#d5dde8') {
 
 function renderLeftCatChips() {
   if (state.sourceTab === 'sets') {
-    const sets = (typeof window.BRICKLAB_SETS !== 'undefined' ? window.BRICKLAB_SETS : []);
-    const labels = { tech: '科技机械', super: '经典超跑', arch: '建筑地标', hp: '魔法世界', sw: '星球大战' };
-    const cats = Object.keys(labels).filter(c => sets.some(s => s.cat === c));
+    const list = getOmrUnifiedList();
+    const cats = OMR_CAT_ORDER.filter(c => list.some(s => s.cat === c));
     if (state.leftCat !== 'all' && !cats.includes(state.leftCat)) state.leftCat = 'all';
-    $('leftCatChips').innerHTML = '<button class="chip ' + (state.leftCat === 'all' ? 'active' : '') + '" data-scat="all">全部 (' + sets.length + ')</button>' +
-      cats.map(c => '<button class="chip ' + (state.leftCat === c ? 'active' : '') + '" data-scat="' + c + '">' + labels[c] + ' (' + sets.filter(s => s.cat === c).length + ')</button>').join('');
+    $('leftCatChips').innerHTML = '<button class="chip ' + (state.leftCat === 'all' ? 'active' : '') + '" data-scat="all">全部 (' + list.length + ')</button>' +
+      cats.map(c => '<button class="chip ' + (state.leftCat === c ? 'active' : '') + '" data-scat="' + c + '">' + OMR_CAT_LABELS_CN[c] + ' (' + list.filter(s => s.cat === c).length + ')</button>').join('');
     $('leftCatChips').querySelectorAll('[data-scat]').forEach(btn => btn.addEventListener('click', () => {
       state.leftCat = btn.dataset.scat;
+      state.omrPage = 1;
       renderLeftCatChips(); renderLeftGrid(true);
     }));
     syncOmrTabChrome();
@@ -2786,17 +3103,70 @@ function raycastBricks(e) {
   return hits.length ? hits[0] : null;
 }
 
+let pivotAnim = null;
+function flyPivotTo(targetPt, zoomFactor = 1) {
+  const fromT = controls.target.clone(), fromC = camera.position.clone();
+  const toT = targetPt.clone();
+  const toC = fromC.clone().sub(fromT).multiplyScalar(zoomFactor).add(toT);
+  pivotAnim = { t0: performance.now(), dur: 420, fromT, toT, fromC, toC };
+}
+glCanvas.addEventListener('dblclick', (e) => {
+  if (state.view !== 'studio' || state.tool === 'erase') return;
+  const rc = getRayFromEvent(e);
+  const hits = rc.intersectObjects(brickGroup.children.filter(m => m.isMesh), false);
+  if (hits.length) {
+    flyPivotTo(hits[0].point, 0.86);
+  } else {
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -controls.target.y);
+    const pt = new THREE.Vector3();
+    if (rc.ray.intersectPlane(plane, pt) && pt.distanceTo(camera.position) < 5000) flyPivotTo(pt, 1);
+  }
+});
 glCanvas.addEventListener('contextmenu', e => e.preventDefault());
 
 let dragLiftY = 0;
-let pendingDrag = null;
+let pendingDrag = null, dragHitY0 = 0;
 let lastDragClient = { x: 0, y: 0 };
 let kbGhostActive = false;
 let kbGhostTarget = null;
 let kbGhostPos = new THREE.Vector3();
 let kbLastMousePos = { x: -9999, y: -9999 };
 
+let dragOffset3D = new THREE.Vector3();
+let dragGrabPoint = new THREE.Vector3();
+let dragEventsDebug = [];
+
+function finishBrickDrag(commitIt) {
+  isDraggingBrick = false;
+  controls.enabled = true;
+  dragGhostMesh.visible = false;
+  dragGhostMesh.matrixAutoUpdate = true;
+  const b = dragCandidate;
+  dragCandidate = null;
+  pointerDownInfo = null;
+  if (b && commitIt && pendingDrag && pendingDrag.valid) {
+    b.m4 = pendingDrag.m4.slice();
+    const M = new THREE.Matrix4().fromArray(b.m4);
+    b.x = Math.round(M.elements[12] + state.baseSize / 2);
+    b.y = M.elements[13] / PLATE_H;
+    b.z = Math.round(M.elements[14] + state.baseSize / 2);
+    if (dragStartSnapshot) commitSnapshot(dragStartSnapshot);
+    dragStartSnapshot = null;
+    syncSceneMeshes();
+    selectBrick(b.uid);
+    scheduleAutosave();
+    updateStatus();
+    updateKbMoveBar();
+  } else {
+    dragStartSnapshot = null;
+    syncSceneMeshes();
+    if (b) selectBrick(b.uid);
+  }
+  pendingDrag = null;
+}
+
 glCanvas.addEventListener('pointerdown', (e) => {
+  dragEventsDebug.push(['down', e.clientX, e.clientY, state.tool]);
   $('welcomeTip').classList.remove('show');
   if (e.button !== 0) return;
   if (state.view !== 'studio') return;
@@ -2807,7 +3177,7 @@ glCanvas.addEventListener('pointerdown', (e) => {
     if (hit) { eraseStrokeDeleted.add(hit.object.userData.uid); eraseChanged = true; deleteBricksByUid([...eraseStrokeDeleted], false); }
     return;
   }
-  if (state.tool === 'select') {
+  if (state.tool === 'select' || (e.altKey && state.tool === 'place')) {
     const hit = raycastBricks(e);
     if (hit) {
       selectBrick(hit.object.userData.uid);
@@ -2817,62 +3187,81 @@ glCanvas.addEventListener('pointerdown', (e) => {
         isDraggingBrick = false;
         pendingDrag = null;
         dragStartSnapshot = snapshotModel();
+        techSnapStickyPos = null;
         const M0 = getBrickMatrixWorld(b, new THREE.Matrix4());
         const wp = new THREE.Vector3(M0.elements[12], M0.elements[13], M0.elements[14]);
-        dragLiftY = wp.y;
-        dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -wp.y);
-        const pt = new THREE.Vector3();
-        if (getRayFromEvent(e).ray.intersectPlane(dragPlane, pt) && pt.distanceTo(camera.position) < 500) {
-          dragOffset.set(wp.x - pt.x, 0, wp.z - pt.z);
-        } else {
-          dragOffset.set(0, 0, 0);
-        }
+        // Fixed camera-facing plane through the exact grab point + full 3D origin offset -> zero start jump
+        dragGrabPoint.copy(hit.point);
+        dragOffset3D.set(wp.x - hit.point.x, wp.y - hit.point.y, wp.z - hit.point.z);
+        const camDirNeg = camera.getWorldDirection(new THREE.Vector3()).normalize().negate();
+        dragPlane = new THREE.Plane().setFromNormalAndCoplanarPoint(camDirNeg, hit.point);
         lastDragClient = { x: e.clientX, y: e.clientY };
       }
     }
   }
 });
 
+function raycastForDrag(e, excludeUid) {
+  const rc = getRayFromEvent(e);
+  const objs = [];
+  for (const m of brickGroup.children) {
+    if (!m.isMesh) continue;
+    if (m.userData && m.userData.uid === excludeUid) continue;
+    objs.push(m);
+  }
+  if (state.baseSizeMode !== 'none' && baseplate && baseplate.box) objs.push(baseplate.box);
+  const hits = rc.intersectObjects(objs, false);
+  return { rc, hit: hits.length ? hits[0] : null };
+}
+
 function updateDragPreview(e) {
   if (!dragCandidate) return;
   lastDragClient = { x: e.clientX, y: e.clientY };
-  const pt = new THREE.Vector3();
-  dragPlane.constant = -dragLiftY;
-  if (!getRayFromEvent(e).ray.intersectPlane(dragPlane, pt) || pt.distanceTo(camera.position) > 600) {
-    pendingDrag = null;
-    dragGhostMesh.visible = false;
-    return;
-  }
-  const cx = pt.x + dragOffset.x, cz = pt.z + dragOffset.z;
   const p = PARTS.get(dragCandidate.partKey);
   if (!p || !p.geometry) return;
+  ensureTechMeta(p);
+  const { rc, hit } = raycastForDrag(e, dragCandidate.uid);
+  const pt = new THREE.Vector3();
+  if (!rc.ray.intersectPlane(dragPlane, pt) || pt.distanceTo(camera.position) > 6000) {
+    pendingDrag = null; dragGhostMesh.visible = false; return;
+  }
+  const rawOrigin = new THREE.Vector3(pt.x + dragOffset3D.x, pt.y + dragOffset3D.y, pt.z + dragOffset3D.z);
   const M_cur = getBrickMatrixWorld(dragCandidate, new THREE.Matrix4());
   const M_new = M_cur.clone();
-  M_new.elements[12] = cx; M_new.elements[13] = dragLiftY; M_new.elements[14] = cz;
+  M_new.elements[12] = rawOrigin.x; M_new.elements[13] = rawOrigin.y; M_new.elements[14] = rawOrigin.z;
   const { ew, ed, h } = effDims(p, dragCandidate.rot);
   const baseT = {
-    x: Math.round(cx + state.baseSize / 2 - ew / 2),
-    y: dragLiftY / PLATE_H,
-    z: Math.round(cz + state.baseSize / 2 - ed / 2),
-    ew, ed, h, centerX: cx, centerZ: cz, valid: true,
+    x: Math.round(rawOrigin.x + state.baseSize / 2 - ew / 2),
+    y: rawOrigin.y / PLATE_H,
+    z: Math.round(rawOrigin.z + state.baseSize / 2 - ed / 2),
+    ew, ed, h, centerX: rawOrigin.x, centerZ: rawOrigin.z, valid: true,
+    m4: M_new.elements.slice(),
     quat: new THREE.Quaternion().setFromRotationMatrix(M_new).toArray()
   };
-  let targetM4 = M_new.clone();
+  const realSurfHit = hit && (!baseplate || hit.object !== baseplate.box) ? hit : null;
+  let targetM4 = M_new.clone(), snapped = null;
   if (state.techSnap && (p.isGear || (p.techFeatures && p.techFeatures.length))) {
-    const rc = getRayFromEvent(e);
-    const fakeHit = { point: new THREE.Vector3(cx, dragLiftY + 0.4, cz), object: baseplate.box, face: { normal: new THREE.Vector3(0, 1, 0) } };
-    const snapped = applyTechSnap(p, baseT, rc, fakeHit, dragCandidate.uid, false);
-    if (snapped && snapped.m4) targetM4 = new THREE.Matrix4().fromArray(snapped.m4);
+    const fakeHit = {
+      point: realSurfHit ? realSurfHit.point.clone() : rawOrigin.clone(),
+      object: realSurfHit ? realSurfHit.object : (hit ? hit.object : null),
+      face: hit && hit.face ? hit.face : { normal: new THREE.Vector3(0, 1, 0) }
+    };
+    snapped = applyTechSnap(p, baseT, rc, fakeHit, dragCandidate.uid, false);
+    if (snapped && snapped.techType && snapped.m4) targetM4 = new THREE.Matrix4().fromArray(snapped.m4);
   }
-  const ok = isMatrixPlacementValid(targetM4, p, dragCandidate.uid, getCoaxialIgnoreUids(dragCandidate));
-  pendingDrag = { m4: targetM4.elements.slice(), valid: ok };
+  const ok = snapped && snapped.techType ? true : isMatrixPlacementValid(targetM4, p, dragCandidate.uid, null);
+  pendingDrag = { m4: targetM4.elements.slice(), valid: ok, techType: snapped ? snapped.techType : null };
+  const dm = brickMeshes.get(dragCandidate.uid);
+  if (dm) dm.visible = false;
   dragGhostMesh.geometry = p.geometry;
-  dragGhostMat.color.set(ok ? 0x40c057 : 0xe0311b);
+  dragGhostMat.color.set(ok ? (snapped && snapped.techType ? 0x2b8a3e : 0x40c057) : 0xe0311b);
   targetM4.decompose(dragGhostMesh.position, dragGhostMesh.quaternion, dragGhostMesh.scale);
   dragGhostMesh.updateMatrixWorld(true);
   dragGhostMesh.visible = true;
   ghostMesh.visible = false;
   if (selBox) selBox.visible = false;
+  const hintEl = $('techSnapLiveHint');
+  if (hintEl) { hintEl.textContent = snapped && snapped.techHint ? snapped.techHint : ''; }
 }
 
 glCanvas.addEventListener('pointermove', (e) => {
@@ -2894,8 +3283,7 @@ glCanvas.addEventListener('pointermove', (e) => {
       updateDragPreview(e);
       return;
     }
-  }
-  if (kbGhostActive) {
+  }  if (kbGhostActive) {
     const dMouse = Math.hypot(e.clientX - kbLastMousePos.x, e.clientY - kbLastMousePos.y);
     if (dMouse > 4) {
       kbGhostActive = false;
@@ -2923,34 +3311,11 @@ glCanvas.addEventListener('pointerup', (e) => {
     return;
   }
   if (isDraggingBrick) {
-    isDraggingBrick = false;
-    controls.enabled = true;
-    dragGhostMesh.visible = false;
-    const b = dragCandidate;
-    dragCandidate = null;
-    pointerDownInfo = null;
-    if (b && pendingDrag && pendingDrag.valid) {
-      b.m4 = pendingDrag.m4.slice();
-      const M = new THREE.Matrix4().fromArray(b.m4);
-      b.x = Math.round(M.elements[12] + state.baseSize / 2);
-      b.y = M.elements[13] / PLATE_H;
-      b.z = Math.round(M.elements[14] + state.baseSize / 2);
-      commitSnapshot(dragStartSnapshot);
-      syncSceneMeshes();
-      selectBrick(b.uid);
-      scheduleAutosave();
-      updateStatus();
-      updateKbMoveBar();
-    } else {
-      dragStartSnapshot = null;
-      pendingDrag = null;
-      syncSceneMeshes();
-      if (b) selectBrick(b.uid);
-    }
-    pendingDrag = null;
+    finishBrickDrag(true);
     return;
   }
   dragCandidate = null;
+  controls.enabled = true;
   dragGhostMesh.visible = false;
   const info = pointerDownInfo;
   pointerDownInfo = null;
@@ -2971,17 +3336,15 @@ glCanvas.addEventListener('pointerup', (e) => {
 });
 
 window.addEventListener('pointerup', () => {
+  if (isDraggingBrick) { finishBrickDrag(true); return; }
   if (isEraseStroke) {
     isEraseStroke = false;
     if (eraseChanged) { commitSnapshot(eraseStartSnapshot); scheduleAutosave(); }
     eraseStrokeDeleted.clear(); eraseChanged = false;
   }
-  if (isDraggingBrick) {
-    isDraggingBrick = false;
-    controls.enabled = true;
-    dragGhostMesh.visible = false;
-    if (dragCandidate) { try { syncSceneMeshes(); selectBrick(dragCandidate.uid); } catch (err) {} }
-  }
+  controls.enabled = true;
+  dragGhostMesh.visible = false;
+  if (dragCandidate) { try { syncSceneMeshes(); selectBrick(dragCandidate.uid); } catch (err) {} }
   dragCandidate = null;
   pendingDrag = null;
   pointerDownInfo = null;
@@ -3080,7 +3443,7 @@ function makeBaseTForBrick(b, p) {
     y: M.elements[13] / PLATE_H,
     z: Math.round(M.elements[14] + state.baseSize / 2 - ed / 2),
     ew, ed, h, centerX: M.elements[12], centerZ: M.elements[14],
-    valid: true, quat: q.toArray()
+    valid: true, m4: M.elements.slice(), quat: q.toArray()
   };
 }
 
@@ -3286,6 +3649,21 @@ window.addEventListener('keydown', (e) => {
       nudgePlacementGhost(0, 0, up * PLATE_H * (e.shiftKey ? 3 : 1));
     } else if (state.baseSizeMode === 'none' && !state.stepMode) {
       changeAirLift(up * 3);
+    }
+    return;
+  }
+  if (k === 'f') {
+    if (e.repeat) return;
+    e.preventDefault();
+    if (e.shiftKey) { resetCameraView('iso'); return; }
+    const b = state.selectedUid != null ? state.bricks.find(x => x.uid === state.selectedUid) : null;
+    if (b) {
+      const M = getBrickMatrixWorld(b, new THREE.Matrix4());
+      const pB = PARTS.get(b.partKey);
+      const yOff = pB && pB.geoSize ? pB.geoSize.y * 0.5 : 0.5;
+      flyPivotTo(new THREE.Vector3(M.elements[12], M.elements[13] + yOff, M.elements[14]), 0.85);
+    } else {
+      flyPivotTo(new THREE.Vector3(0, 2, 0), 1);
     }
     return;
   }
@@ -4171,6 +4549,7 @@ $('btnGridToggle').addEventListener('click', (e) => {
 
 $('leftSearch').addEventListener('input', (e) => {
   state.leftSearch = e.target.value;
+  state.omrPage = 1;
   state.leftLimit = 48;
   $('leftSearchClear').style.display = state.leftSearch ? 'block' : 'none';
   renderLeftGrid(true);
@@ -4260,7 +4639,14 @@ window.addEventListener('resize', resizeStudioRenderer);
 function animate(now) {
   requestAnimationFrame(animate);
   if (state.view === 'studio') {
+    if (pivotAnim) {
+      const kf = Math.min(1, (now - pivotAnim.t0) / pivotAnim.dur), ease = 1 - Math.pow(1 - kf, 3);
+      controls.target.lerpVectors(pivotAnim.fromT, pivotAnim.toT, ease);
+      camera.position.lerpVectors(pivotAnim.fromC, pivotAnim.toC, ease);
+      if (kf >= 1) pivotAnim = null;
+    }
     controls.update();
+    if (selBox && selBox.visible && selBox.update) selBox.update();
     updateInfiniteBaseplate();
     mainLight.position.set(controls.target.x + 24, controls.target.y + 40, controls.target.z + 22);
     mainLight.target.position.copy(controls.target);
@@ -4420,19 +4806,30 @@ async function inflateMpdpBase64(b64) {
 let officialSetLoading = false;
 async function loadOfficialSet(setCode, stepByStep = false, opts = {}) {
   if (officialSetLoading) { toast('正在加载其他官方套件，请稍候…'); return { busy: true }; }
-  const list = window.BRICKLAB_SETS || [];
-  const meta = typeof setCode === 'string' ? list.find(s => s.code === setCode) : setCode;
+  let meta = opts.omrItem || null;
+  if (!meta && typeof setCode === 'string' && setCode.startsWith('omrkey:')) meta = getOmrItemByUKey(setCode);
+  if (!meta) {
+    const list = window.BRICKLAB_SETS || [];
+    meta = typeof setCode === 'string' ? list.find(s => s.code === setCode) : setCode;
+  }
   if (!meta) throw new Error('未找到该官方套件数据');
-  if (state.bricks.length && !opts.force && !window.confirm('载入官方套件「' + meta.zh + '」会替换当前画布（按 Ctrl+Z 可撤销恢复）。继续吗？')) {
+  if (state.bricks.length && !opts.force && !window.confirm('载入官方套件「' + (meta.zh || meta.name) + '」会替换当前画布（按 Ctrl+Z 可撤销恢复）。继续吗？')) {
     return { cancelled: true };
   }
   officialSetLoading = true;
   const preSnap = snapshotModel();
   try {
-    showImportProgress('正在解压「' + meta.zh + '」官方套件图纸…', 0.04);
+    const displayName = meta.zh || meta.name || meta.code;
+    showImportProgress('正在下载并解压「' + displayName + '」开源套件图纸…', 0.04);
     await new Promise(r => setTimeout(r, 30));
-    const mpdText = await inflateMpdpBase64(meta.mpdB64);
-    const r = parseLDrawToInstances(mpdText, meta.code + '.mpd', { maxBricks: 8000 });
+    let mpdText;
+    if (meta.isOmr && meta.packIdx >= 0) {
+      showImportProgress('正在从全量库按需加载「' + displayName + '」（约 ' + (meta.partsCount || '') + ' 块）…', 0.08);
+      mpdText = await fetchOmrPackMpd(meta);
+    } else {
+      mpdText = await inflateMpdpBase64(meta.mpdB64);
+    }
+    const r = parseLDrawToInstances(mpdText, meta.code + '.mpd', { maxBricks: 30000 });
     if (!r.instances.length) throw new Error('图纸内没有可识别的零件实例');
     const partKeyMap = new Map();
     const inlineMap = new Map();
@@ -4464,12 +4861,12 @@ async function loadOfficialSet(setCode, stepByStep = false, opts = {}) {
         try { await loadOnlinePart(id); } catch (e) { console.warn('OMR online part failed', id, e); }
         doneKinds++;
         if (doneKinds % 3 === 0 || doneKinds === totalKinds) {
-          showImportProgress('正在装配「' + meta.zh + '」：已加载 ' + doneKinds + ' / ' + totalKinds + ' 种零件几何', 0.08 + 0.72 * (doneKinds / Math.max(1, totalKinds)));
+          showImportProgress('正在装配「' + (meta.zh || meta.name) + '」：已加载 ' + doneKinds + ' / ' + totalKinds + ' 种零件几何', 0.08 + 0.72 * (doneKinds / Math.max(1, totalKinds)));
           await new Promise(r => setTimeout(r, 0));
         }
       }
     }
-    const onlineWorkers = Array.from({ length: 6 }, () => worker());
+    const onlineWorkers = Array.from({ length: 12 }, () => worker());
     let ic = 0;
     async function inlWorker() {
       while (ic < toLoadInline.length) {
@@ -4483,7 +4880,7 @@ async function loadOfficialSet(setCode, stepByStep = false, opts = {}) {
     }
     await Promise.all(onlineWorkers.concat(Array.from({ length: 3 }, () => inlWorker())));
 
-    showImportProgress('正在拼装「' + meta.zh + '」三维场景…', 0.88);
+    showImportProgress('正在拼装「' + (meta.zh || meta.name) + '」三维场景…', 0.88);
     await new Promise(r => setTimeout(r, 30));
     const S_inv = new THREE.Matrix4().makeScale(0.05, -0.05, 0.05);
     const newBricks = [];
@@ -4551,7 +4948,7 @@ async function loadOfficialSet(setCode, stepByStep = false, opts = {}) {
     state.buildStep = state.totalSteps;
     state.stepMode = false;
     state.selectedUid = null;
-    state.modelName = meta.zh + ' (' + meta.code + ')';
+    state.modelName = (meta.zh || meta.name) + ' (' + meta.code + ')';
     kbGhostActive = false; kbGhostTarget = null;
     dragGhostMesh.visible = false;
     setTool('select');
@@ -4580,9 +4977,10 @@ async function loadOfficialSet(setCode, stepByStep = false, opts = {}) {
     if (stepByStep) enterStepMode(true);
     hideImportProgress();
     const pct = Math.round(1000 * newBricks.length / r.instances.length) / 10;
-    toast('已载入「' + meta.zh + '」：' + newBricks.length + ' / ' + r.instances.length + ' 块（' + pct + '%）· 作者 ' + meta.author + '（CC BY 4.0）', 'success', 6500);
+    toast('已载入「' + (meta.zh || meta.name) + '」：' + newBricks.length + ' / ' + r.instances.length + ' 块（' + pct + '%）· 作者 ' + meta.author + '（CC BY 4.0）', 'success', 6500);
     updateKbMoveBar();
-    return { code: meta.code, zh: meta.zh, added: newBricks.length, total: r.instances.length, missing: missingInstances, pct, steps: curStep, stepByStep: !!stepByStep };
+    scheduleTechMetaPrewarm(newBricks);
+    return { code: meta.code, zh: meta.zh || meta.name, added: newBricks.length, total: r.instances.length, missing: missingInstances, pct, steps: curStep, stepByStep: !!stepByStep };
   } catch (err) {
     hideImportProgress();
     toast('载入官方套件失败：' + err.message, 'error');
@@ -4597,55 +4995,230 @@ function escapeHtmlSimple(str) {
   return String(str || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 
+const OMR_CAT_LABELS_CN = {
+  tech: '科技机械', town: '城市城镇', starwars: '星球大战', creator: '创意百变', racers: '赛车竞速',
+  arch: '建筑地标', space: '太空宇宙', castle: '城堡骑士', train: '火车轨道', brickheadz: '方头仔',
+  friends: '好朋友', fabu: '动物乐园', ideas: 'IDEAS创意', other: '其他系列'
+};
+const OMR_CAT_ORDER = ['tech', 'town', 'starwars', 'creator', 'racers', 'arch', 'space', 'castle', 'train', 'brickheadz', 'friends', 'fabu', 'ideas', 'other'];
+const OMR_CN_KEYWORDS = [
+  ['保时捷', ['porsche']], ['法拉利', ['ferrari']], ['兰博基尼', ['lamborghini']], ['布加迪', ['bugatti']],
+  ['迈凯伦', ['mclaren']], ['迈凯轮', ['mclaren']], ['福特', ['ford']], ['野马', ['mustang']], ['雪佛兰', ['chevrolet', 'corvette']],
+  ['科尔维特', ['corvette']], ['奔驰', ['mercedes']], ['宝马', ['bmw']], ['奥迪', ['audi']], ['特斯拉', ['tesla']],
+  ['卡车', ['truck']], ['吊车', ['crane']], ['挖掘机', ['excavator']], ['推土机', ['bulldozer']], ['拖拉机', ['tractor']],
+  ['跑车', ['supercar', 'sports car']], ['摩托', ['motorcycle', 'motorbike']], ['火车', ['train', 'locomotive']],
+  ['城堡', ['castle']], ['骑士', ['knight']], ['海盗', ['pirate']], ['船', ['ship', 'boat']], ['帆船', ['sailing', 'sailboat']],
+  ['飞机', ['aircraft', 'plane', 'airplane']], ['战斗机', ['fighter']], ['直升机', ['helicopter']], ['火箭', ['rocket']],
+  ['星球大战', ['star wars']], ['星战', ['star wars']], ['千年隼', ['millennium falcon']], ['达斯', ['darth', 'vader']],
+  ['霍格沃茨', ['hogwarts']], ['哈利波特', ['harry potter']], ['埃菲尔', ['eiffel']], ['巴黎', ['paris']], ['伦敦', ['london']],
+  ['纽约', ['new york']], ['悉尼', ['sydney']], ['上海', ['shanghai']], ['迪拜', ['dubai']], ['长城', ['great wall']],
+  ['故宫', ['forbidden city']], ['帝国大厦', ['empire state']], ['哈利法塔', ['burj khalifa']], ['自由女神', ['statue of liberty']],
+  ['泰姬陵', ['taj mahal']], ['街景', ['modular']], ['咖啡馆', ['cafe']], ['警察局', ['police']], ['消防', ['fire']],
+  ['机器人', ['robot']], ['恐龙', ['dinosaur']], ['霸王龙', ['t-rex']], ['坦克', ['tank']], ['机甲', ['mech']], ['城市', ['town', 'city']]
+];
+const OMR_PAGE_SIZE = 30;
+let omrUnifiedCache = null;
+const omrPackCache = new Map();
+
+function getOmrUnifiedList() {
+  if (omrUnifiedCache) return omrUnifiedCache;
+  const curated = window.BRICKLAB_SETS || [];
+  const curatedByCode = new Map(curated.map(s => [s.code, s]));
+  const raw = Array.isArray(window.BRICKLAB_OMR_INDEX) ? window.BRICKLAB_OMR_INDEX : [];
+  const list = [];
+  for (const r of raw) {
+    const [key, code, name, cat, year, author, packIdx, thumbIdx, partsCount] = r;
+    const c = curatedByCode.get(code);
+    list.push({
+      uKey: 'omrkey:' + key, key, code, name, zh: c ? c.zh : '', cat: cat || 'other',
+      catLabel: OMR_CAT_LABELS_CN[cat] || '其他系列', year: String(year || ''), author: author || 'LDraw OMR',
+      packIdx, thumbIdx, partsCount: partsCount || 0, isOmr: true, isCurated: !!c,
+      mpdB64: c ? c.mpdB64 : null, curatedData: c || null
+    });
+  }
+  if (!list.length) {
+    // Offline fallback: built-in 15 sets if omr-index.js is unavailable
+    curated.forEach(s => list.push({
+      uKey: 'omrkey:builtin-' + s.code, key: 'builtin-' + s.code, code: s.code, name: s.name, zh: s.zh, cat: s.cat,
+      catLabel: s.catLabel || '官方精选', year: '', author: s.author || 'LDraw OMR', packIdx: -1, thumbIdx: -1,
+      partsCount: parseInt(String(s.bricksLabel || '').replace(/\D/g, ''), 10) || 0, isOmr: false, isCurated: true,
+      mpdB64: s.mpdB64, curatedData: s
+    }));
+  }
+  omrUnifiedCache = list;
+  return list;
+}
+function getOmrItemByUKey(uKey) {
+  if (!uKey || !uKey.startsWith('omrkey:')) return null;
+  const k = uKey.slice(7);
+  return getOmrUnifiedList().find(it => it.key === k) || null;
+}
+function getOmrFilteredList() {
+  const list = getOmrUnifiedList();
+  const q = (state.leftSearch || '').trim().toLowerCase();
+  const cat = state.leftCat || 'all';
+  let groups = [];
+  if (q) {
+    let rem = q;
+    for (const [cn, enArr] of OMR_CN_KEYWORDS) {
+      if (rem.includes(cn)) { groups.push(enArr); rem = rem.split(cn).join(' '); }
+    }
+    for (const tok of rem.split(/\s+/).filter(Boolean)) groups.push([tok]);
+  }
+  return list.filter(s => {
+    if (cat !== 'all' && s.cat !== cat) return false;
+    if (!groups.length) return true;
+    const blob = (s.code + ' ' + s.name + ' ' + s.author + ' ' + s.zh + ' ' + s.catLabel + ' ' + s.cat + ' ' + s.year).toLowerCase();
+    return groups.every(g => g.some(k => blob.includes(k)));
+  });
+}
+function omrThumbHtml(it) {
+  const codeBadge = '<span class="omr-code-badge">' + (it.isCurated ? '精选 · ' : 'OMR ') + escapeHtmlSimple(it.code) + '</span>';
+  if (it.thumbIdx >= 0) {
+    const sheet = Math.floor(it.thumbIdx / 100), cell = it.thumbIdx % 100;
+    const col = cell % 10, row = Math.floor(cell / 10);
+    const px = (col / 9 * 100).toFixed(4), py = (row / 9 * 100).toFixed(4);
+    return '<div class="omr-thumb" style="aspect-ratio:4/3">' + codeBadge +
+      '<div style="width:100%;height:100%;background-repeat:no-repeat;background-size:1000% 1000%;background-image:url(\'omr/sheets/sheet-' + sheet + '.jpg\');background-position:' + px + '% ' + py + '%"></div></div>';
+  }
+  const src = it.curatedData ? it.curatedData.thumb : '';
+  return '<div class="omr-thumb">' + codeBadge + (src ? '<img src="' + src + '" alt="">' : '') + '</div>';
+}
+function syncOmrPagerVisibility() {
+  const pg = $('omrPager');
+  if (pg) pg.style.display = state.sourceTab === 'sets' ? 'flex' : 'none';
+}
+function updateOmrPagerUI(page, totalPages, totalCount) {
+  syncOmrPagerVisibility();
+  const info = $('omrPageInfo');
+  if (info) info.textContent = '第 ' + page + '/' + Math.max(1, totalPages) + ' 页 · 共 ' + totalCount + ' 款';
+  const prev = $('omrPrev'), next = $('omrNext');
+  if (prev) prev.disabled = page <= 1;
+  if (next) next.disabled = page >= totalPages;
+}
+function bindOmrPagerButtons() {
+  if (bindOmrPagerButtons._done) return;
+  const prev = $('omrPrev'), next = $('omrNext');
+  if (!prev || !next) return;
+  prev.addEventListener('click', () => {
+    state.omrPage = Math.max(1, (state.omrPage || 1) - 1);
+    renderOmrSetsGrid(false);
+    const sc = $('leftPartScroll'); if (sc) sc.scrollTop = 0;
+  });
+  next.addEventListener('click', () => {
+    state.omrPage = (state.omrPage || 1) + 1;
+    renderOmrSetsGrid(false);
+    const sc = $('leftPartScroll'); if (sc) sc.scrollTop = 0;
+  });
+  bindOmrPagerButtons._done = true;
+}
+
+async function fetchOmrPackMpd(item) {
+  const packFile = 'omr/packs/pack-' + item.packIdx + '.gz';
+  if (!omrPackCache.has(item.packIdx)) {
+    const p = (async () => {
+      const res = await fetch(packFile);
+      if (!res.ok) throw new Error('分片下载失败 HTTP ' + res.status);
+      const ds = new DecompressionStream('gzip');
+      const text = await new Response(res.body.pipeThrough(ds)).text();
+      return JSON.parse(text);
+    })();
+    omrPackCache.set(item.packIdx, p);
+    // Keep at most 8 decompressed packs in memory (LRU-ish)
+    while (omrPackCache.size > 8) {
+      const firstKey = omrPackCache.keys().next().value;
+      omrPackCache.delete(firstKey);
+    }
+  }
+  try {
+    const obj = await omrPackCache.get(item.packIdx);
+    if (obj && obj[item.key]) return obj[item.key];
+    throw new Error('分片中未找到该模型图纸');
+  } catch (err) {
+    omrPackCache.delete(item.packIdx); // allow retry next time
+    if (item.mpdB64) return await inflateMpdpBase64(item.mpdB64);
+    throw err;
+  }
+}
+
+function scheduleTechMetaPrewarm(bricks) {
+  if (scheduleTechMetaPrewarm._timer) clearTimeout(scheduleTechMetaPrewarm._timer);
+  const keys = [];
+  const seen = new Set();
+  for (const b of (bricks || [])) {
+    if (!seen.has(b.partKey)) { seen.add(b.partKey); keys.push(b.partKey); }
+  }
+  let idx = 0;
+  const step = () => {
+    if (idx >= keys.length) { scheduleTechMetaPrewarm._timer = null; return; }
+    const end = Math.min(keys.length, idx + 1);
+    for (; idx < end; idx++) {
+      const p = PARTS.get(keys[idx]);
+      if (p && p.geometry) { try { ensureTechMeta(p); } catch (e) {} }
+    }
+    scheduleTechMetaPrewarm._timer = setTimeout(step, 30);
+  };
+  scheduleTechMetaPrewarm._timer = setTimeout(step, 120);
+}
+
 function syncOmrTabChrome() {
   const isSets = state.sourceTab === 'sets';
   const searchEl = $('leftSearch');
   if (searchEl) {
     if (!syncOmrTabChrome._origPh) syncOmrTabChrome._origPh = searchEl.placeholder;
-    searchEl.placeholder = isSets ? '搜索套装：如 保时捷 / 911 / 埃菲尔' : syncOmrTabChrome._origPh;
+    searchEl.placeholder = isSets ? '搜索 1501 款套装：名称 / 编号 / 主题（支持中文）' : syncOmrTabChrome._origPh;
   }
   const labelEl = $('leftCatLabel');
-  if (labelEl) labelEl.textContent = isSets ? '官方套装系列分类' : '零件种类分类（按类型筛选）';
+  if (labelEl) labelEl.textContent = isSets ? '官方套装系列分类（全量 OMR 库）' : '零件种类分类（按类型筛选）';
   const fp = $('leftFooterParts'), of = $('omrSetsFooter');
   if (fp) fp.style.display = isSets ? 'none' : '';
   if (of) of.style.display = isSets ? 'block' : 'none';
   const lmw = $('leftLoadMoreWrap');
   if (lmw && isSets) lmw.style.display = 'none';
+  syncOmrPagerVisibility();
 }
 
 function renderOmrSetsGrid(preserveScroll = false) {
+  bindOmrPagerButtons();
   const grid = $('leftPartGrid');
   const scrollEl = $('leftPartScroll');
   const oldTop = scrollEl ? scrollEl.scrollTop : 0;
-  const sets = (typeof window.BRICKLAB_SETS !== 'undefined' ? window.BRICKLAB_SETS : []);
-  const q = (state.leftSearch || '').trim().toLowerCase();
-  const cat = state.leftCat || 'all';
-  const filtered = sets.filter(s => {
-    if (cat !== 'all' && s.cat !== cat) return false;
-    if (!q) return true;
-    return (s.zh + ' ' + s.name + ' ' + s.code + ' ' + s.tag + ' ' + s.author).toLowerCase().includes(q);
-  });
-  if (!filtered.length) {
-    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">没有找到匹配的官方套件，换个关键词试试（如“911”“城堡”“伦敦”）。</div>';
+  const filtered = getOmrFilteredList();
+  const totalCount = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(totalCount / OMR_PAGE_SIZE));
+  let page = Math.max(1, Math.min(state.omrPage || 1, totalPages));
+  state.omrPage = page;
+  updateOmrPagerUI(page, totalPages, totalCount);
+  const slice = filtered.slice((page - 1) * OMR_PAGE_SIZE, page * OMR_PAGE_SIZE);
+  if (!slice.length) {
+    grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">没有找到匹配的官方套件，换个关键词或套装编号试试（如“保时捷”“城堡”“42096”“伦敦”）。</div>';
   } else {
-    grid.innerHTML = filtered.map(s =>
-      '<div class="omr-card" data-setcode="' + escapeHtmlSimple(s.code) + '">' +
-        '<div class="omr-thumb"><span class="omr-code-badge">套装 ' + escapeHtmlSimple(s.code) + '</span><img src="' + s.thumb + '" alt="' + escapeHtmlSimple(s.zh) + '"></div>' +
+    grid.innerHTML = slice.map(it =>
+      '<div class="omr-card">' +
+        omrThumbHtml(it) +
         '<div class="omr-body">' +
-          '<div class="omr-title">' + escapeHtmlSimple(s.zh) + '</div>' +
-          '<div class="omr-en" title="' + escapeHtmlSimple(s.name) + '">' + escapeHtmlSimple(s.name) + '</div>' +
-          '<div class="omr-meta"><span>约 <b>' + escapeHtmlSimple(s.bricksLabel) + '</b> 块</span><span class="omr-tag">' + escapeHtmlSimple(s.tag || s.catLabel) + '</span></div>' +
-          '<div class="omr-author">复刻作者：' + escapeHtmlSimple(s.author) + ' · CC BY 4.0</div>' +
+          '<div class="omr-title">' + escapeHtmlSimple(it.zh || it.name) + '</div>' +
+          '<div class="omr-en" title="' + escapeHtmlSimple(it.name) + '">' + escapeHtmlSimple(it.zh ? it.name : ('年份 ' + (it.year || '—') + ' · 编号 ' + it.code)) + '</div>' +
+          '<div class="omr-meta"><span>约 <b>' + it.partsCount + '</b> 块</span><span class="omr-tag">' + escapeHtmlSimple(it.catLabel) + '</span></div>' +
+          '<div class="omr-author">作者：' + escapeHtmlSimple(it.author) + ' · CC BY 4.0</div>' +
           '<div class="omr-actions">' +
-            '<button class="btn btn-sm btn-blue omr-btn-load" data-set="' + escapeHtmlSimple(s.code) + '">载入画布</button>' +
-            '<button class="btn btn-sm omr-btn-step" data-set="' + escapeHtmlSimple(s.code) + '" title="载入后从第 1 步开始一步步拼搭">分步拼搭</button>' +
+            '<button class="btn btn-sm btn-blue omr-btn-load" data-omrukey="' + escapeHtmlSimple(it.uKey) + '">载入画布</button>' +
+            '<button class="btn btn-sm omr-btn-step" data-omrukey="' + escapeHtmlSimple(it.uKey) + '" title="载入后从第 1 步开始一步步拼搭">分步拼搭</button>' +
           '</div>' +
         '</div>' +
       '</div>'
     ).join('');
   }
-  grid.querySelectorAll('.omr-btn-load').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); loadOfficialSet(btn.dataset.set, false); }));
-  grid.querySelectorAll('.omr-btn-step').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); loadOfficialSet(btn.dataset.set, true); }));
+  grid.querySelectorAll('.omr-btn-load').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const it = getOmrItemByUKey(btn.dataset.omrukey);
+    if (it) loadOfficialSet(it.code, false, { omrItem: it });
+  }));
+  grid.querySelectorAll('.omr-btn-step').forEach(btn => btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const it = getOmrItemByUKey(btn.dataset.omrukey);
+    if (it) loadOfficialSet(it.code, true, { omrItem: it });
+  }));
   if (preserveScroll && scrollEl) scrollEl.scrollTop = oldTop;
 }
 
@@ -5384,11 +5957,16 @@ Object.assign(window.BRICKLAB_API, {
   enterSharePreview, buildBomCsv, exportBomCsvFile, generateInstructions, openInstructionsModal, printInstructionPages,
   restoreModelData
 });
+window.BRICKLAB_API._debugDrag = () => ({ isDraggingBrick, hasCandidate: !!dragCandidate, candUid: dragCandidate ? dragCandidate.uid : null, pendingDrag: pendingDrag ? { valid: pendingDrag.valid, techType: pendingDrag.techType, pos: [pendingDrag.m4[12], pendingDrag.m4[13], pendingDrag.m4[14]] } : null, ev: dragEventsDebug.slice(-12) });
+window.BRICKLAB_API._resetSnapSticky = () => { techSnapStickyPos = null; };
+window.BRICKLAB_VERSION = 'v11';
 Object.defineProperty(window.BRICKLAB_API, 'lastPagesHtml', { get: () => lastInstructionPagesHtml });
 
 Object.assign(window.BRICKLAB_API, {
   loadOfficialSet, loadInlineCustomPart, inflateMpdpBase64,
-  nudgeSelectedBrick, nudgePlacementGhost, quickSnapActiveTarget, getCameraGridDirs, updateKbMoveBar
+  nudgeSelectedBrick, nudgePlacementGhost, quickSnapActiveTarget, getCameraGridDirs, updateKbMoveBar,
+  getOmrUnifiedList, getOmrItemByUKey, fetchOmrPackMpd, flyPivotTo, selectBrick, updateSelectionBox,
+  get officialSetLoading() { return officialSetLoading; }
 });
 </script>
 </body>
